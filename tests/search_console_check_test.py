@@ -22,21 +22,27 @@ def main():
                                       googleCanonical="https://ailab.gc.cuny.edu/stem-splitter-docs/"), NOW)
     assert problem and "stem-splitter-docs" in problem
 
-    assert classify(URL, status(verdict="FAIL", pageFetchState="NOT_FOUND"), NOW)[0] == "Fetch failed: NOT_FOUND"
-    assert classify(URL, status(verdict="FAIL", pageFetchState="SOFT_404"), NOW)[0] == "Fetch failed: SOFT_404"
-    assert "BLOCKED_BY_META_TAG" in classify(URL, status(verdict="FAIL", indexingState="BLOCKED_BY_META_TAG"), NOW)[0]
+    # A problem alerts and names the state Google reported.
+    for fields, state in (({"pageFetchState": "NOT_FOUND"}, "NOT_FOUND"),
+                          ({"pageFetchState": "SOFT_404"}, "SOFT_404"),
+                          ({"indexingState": "BLOCKED_BY_META_TAG"}, "BLOCKED_BY_META_TAG"),
+                          ({"robotsTxtState": "DISALLOWED"}, "DISALLOWED")):
+        problem, note = classify(URL, status(verdict="FAIL", **fields), NOW)
+        assert problem and state in problem and note is None, (fields, problem, note)
 
     # Not reached yet, or crawled recently: listed, no alert.
     assert classify(URL, status(verdict="NEUTRAL", coverageState="Discovered - currently not indexed"), NOW) == (
         None, "Discovered - currently not indexed")
     recent = status(verdict="NEUTRAL", coverageState="Crawled - currently not indexed",
                     lastCrawlTime="2026-11-24T04:00:00Z")
-    assert classify(URL, recent, NOW) == (None, "Crawled - currently not indexed (crawled 2026-11-24)")
+    problem, note = classify(URL, recent, NOW)
+    assert problem is None and "Crawled - currently not indexed" in note and "2026-11-24" in note, note
 
     # Crawled more than 30 days ago and still left out: alert.
     stale = status(verdict="NEUTRAL", coverageState="Crawled - currently not indexed",
                    lastCrawlTime="2026-10-01T04:00:00Z")
-    assert classify(URL, stale, NOW)[0] == "Crawled - currently not indexed since a crawl on 2026-10-01"
+    problem, note = classify(URL, stale, NOW)
+    assert problem and "Crawled - currently not indexed" in problem and "2026-10-01" in problem and note is None, problem
     print("PASS Search Console classification")
 
 
