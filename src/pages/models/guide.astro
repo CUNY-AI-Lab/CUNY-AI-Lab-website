@@ -18,14 +18,14 @@ const base = import.meta.env.BASE_URL;
         <h2 id="find-heading" class="text-2xl font-bold font-display text-neutral-stone mb-3">Find a model</h2>
         <p><strong>Featured</strong> shows the models Gateway currently recommends, in its configured order. Featured status affects prominence, not availability. Every Featured model also appears in the full registry, and searching or filtering searches the full registry.</p>
         <p class="mt-3">Search by model name or API ID, or narrow the list by model type and capability. Filters work together and show the models that match; choose <strong>Clear filters</strong> to return to the full catalog.</p>
-        <p class="mt-3">The model types are text generation, decisions, speech recognition, speech generation, and image generation. You send a decision model a description of a situation and a set of questions, and you set the possible answers to each question, such as yes or no, one option from a list, or a score on a scale. The model returns a probability for each possible answer, so it can’t be used for chat.</p>
+        <p class="mt-3">The model types are text generation, decisions, speech recognition, speech generation, image generation, and embeddings. You send a decision model a description of a situation and a set of questions, and you set the possible answers to each question, such as yes or no, one option from a list, or a score on a scale. The model returns a probability for each possible answer, so it can’t be used for chat. An embeddings model turns each text you send into a list of numbers, placing texts with similar meaning close together, for search and grouping.</p>
         <p class="mt-3">The registry loads its catalog directly from Gateway. Every listed model has open weights and is served with zero data retention (ZDR). Gateway enforces both requirements for API requests as well as catalog listings. Closed-weight models are currently unavailable.</p>
         <p class="mt-3">The catalog loads when you open the page. Choose <strong>Refresh catalog</strong> to check again. If the catalog cannot be loaded, try refreshing; the page clears earlier results so they are not mistaken for current availability.</p>
       </section>
       <section aria-labelledby="compare-heading">
         <h2 id="compare-heading" class="text-2xl font-bold font-display text-neutral-stone mb-3">Compare models</h2>
         <p>Each model appears once with one API ID, preserving its complete version and variant. Gateway decides how each request is served. The registry does not offer alternative IDs for the same model.</p>
-        <p class="mt-3">Context is measured in tokens. The displayed context and prices describe the usual way the model is served and can differ for a particular request. A missing context limit means it has not been published. Capabilities are everything the model can offer; a request still needs all of its requirements available at once.</p>
+        <p class="mt-3">Context is measured in tokens. The displayed context and prices describe the usual way the model is served and can differ for a particular request. A missing context limit means it has not been published. For an embeddings model the limit is an input limit, which applies to each text you send. Capabilities are everything the model can offer; a request still needs all of its requirements available at once.</p>
         <p class="mt-3">A catalog listing does not guarantee capacity for every request. Capabilities do not establish model quality or licensing terms.</p>
       </section>
       <section aria-labelledby="specifications-heading">
@@ -36,7 +36,7 @@ const base = import.meta.env.BASE_URL;
       </section>
       <section aria-labelledby="prices-heading">
         <h2 id="prices-heading" class="text-2xl font-bold font-display text-neutral-stone mb-3">Read token prices</h2>
-        <p>Input and output prices are shown in <strong>USD per million tokens</strong>. Input is what you send to the model; output is what it generates. An unpublished price is unknown. A displayed zero means the catalog explicitly reports zero for that token rate.</p>
+        <p>Input and output prices are shown in <strong>USD per million tokens</strong>. Input is what you send to the model; output is what it generates. An unpublished price is unknown. A displayed zero means the catalog explicitly reports zero for that token rate. An embeddings model has only an input price, because it returns numbers rather than generated text and so produces no output tokens.</p>
         <p class="mt-3">Prices labeled <strong>from</strong> are the lowest input and output rates currently available for that model. The two rates need not come from the same place, and a particular request can cost more. Fees outside the token rates are not shown.</p>
         <p class="mt-3">These are list rates for the model. They do not show your quota balance or the final cost of a request. Prices and availability can change after the displayed check time.</p>
       </section>
