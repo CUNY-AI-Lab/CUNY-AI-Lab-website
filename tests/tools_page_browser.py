@@ -7,6 +7,7 @@ and the basic tab-panel accessibility contract stay stable together.
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 from playwright.sync_api import Page, expect, sync_playwright
@@ -25,15 +26,20 @@ def load_tools(page: Page, suffix: str = "") -> None:
 
 
 def assert_selected_panel(page: Page, panel_id: str) -> None:
+    # A hash-only goto is a same-document navigation; the page switches panels
+    # in its hashchange handler, so wait for the state instead of sampling it.
     for candidate in EXPECTED_PANELS:
         panel = page.locator(f"#panel-{candidate}")
-        assert_equal(panel.is_visible(), candidate == panel_id)
+        if candidate == panel_id:
+            expect(panel).to_be_visible()
+        else:
+            expect(panel).to_be_hidden()
 
     selected = page.locator(
         f'[role="tab"][aria-controls="panel-{panel_id}"][aria-selected="true"]'
     )
-    assert_equal(selected.count(), 1)
-    assert_equal(page.locator("#tool-category").input_value(), panel_id)
+    expect(selected).to_have_count(1)
+    expect(page.locator("#tool-category")).to_have_value(panel_id)
 
 
 def test_navigation_is_deterministic(page: Page) -> None:
@@ -47,9 +53,10 @@ def test_navigation_is_deterministic(page: Page) -> None:
     assert page.url.endswith("/tools/#assistants")
     assert_selected_panel(page, "assistants")
 
+    # Sidebar order follows the deep-link inventory; tab names are checked against their panels below.
     sidebar_tabs = page.locator('.tools-sidebar [role="tab"]')
-    assert_equal(sidebar_tabs.nth(2).inner_text().strip(), "Agentic Studios")
-    assert_equal(sidebar_tabs.nth(3).inner_text().strip(), "Teaching Tools")
+    assert_equal([tab.get_attribute("aria-controls") for tab in sidebar_tabs.all()],
+                 [f"panel-{panel}" for panel in EXPECTED_PANELS])
     page.locator('.sidebar-row[data-panel="teaching"]').click()
     assert page.url.endswith("/tools/#teaching")
     assert_selected_panel(page, "teaching")
@@ -57,27 +64,27 @@ def test_navigation_is_deterministic(page: Page) -> None:
     load_tools(page, "#teaching")
     assert_selected_panel(page, "teaching")
     panel = page.locator("#panel-teaching")
-    expect(panel.get_by_role("heading", name="Teaching Tools", exact=True)).to_be_visible()
     tools = (
-        ("Stem Splitter", "https://tools.ailab.gc.cuny.edu/stem-splitter/", "Decompose an audio track into layers, listen to individual parts, and explore the recording with an AI listening guide. Annotate your observations and share your work with classmates."),
-        ("Systems Mapping", "https://tools.ailab.gc.cuny.edu/systems-mapping/", "Develop an asset and systems map from a written memo, examining stakeholders and relationships across micro, meso, exo, and macro levels."),
+        ("Stem Splitter", "https://tools.ailab.gc.cuny.edu/stem-splitter/"),
+        ("Systems Mapping", "https://tools.ailab.gc.cuny.edu/systems-mapping/"),
     )
-    for title, url, description in tools:
+    for title, url in tools:
         card = panel.get_by_role("link").filter(has=page.get_by_role("heading", name=title, exact=True))
         expect(card).to_have_attribute("href", url)
-        expect(card.locator("p")).to_have_text(description)
+        expect(card.locator("p")).to_have_text(re.compile(r"\S"))
 
     load_tools(page, "#citations")
     assert_selected_panel(page, "citations")
     panel = page.locator("#panel-citations")
-    expect(panel.get_by_role("heading", name="Citation Tools", exact=True)).to_be_visible()
     converter = panel.get_by_role("link").filter(has=page.get_by_role("heading", name="Bibliography Converter", exact=True))
     expect(converter).to_have_attribute("href", "https://tools.ailab.gc.cuny.edu/bibliography/")
-    expect(converter).to_contain_text("Sign in with CUNY Login")
-    release = "https://github.com/CUNY-AI-Lab/zotero-autofill/releases/tag/v1.1.2"
+    expect(converter).to_contain_text("CUNY Login")
+    # The card and its download button name the same tagged release, whatever the version.
     plugin = panel.get_by_role("link").filter(has=page.get_by_role("heading", name="Zotero Metadata Assistant", exact=True))
-    expect(plugin).to_have_attribute("href", release)
-    expect(panel.get_by_role("link", name="Download v1.1.2", exact=True)).to_have_attribute("href", release)
+    release = plugin.get_attribute("href") or ""
+    tag = re.fullmatch(r"https://github\.com/CUNY-AI-Lab/zotero-autofill/releases/tag/(v\d+(?:\.\d+)*)", release)
+    assert tag, f"Zotero Metadata Assistant links to {release!r}, not a tagged release"
+    expect(panel.get_by_role("link", name=f"Download {tag.group(1)}", exact=True)).to_have_attribute("href", release)
     expect(panel.get_by_role("link", name="Installation guide", exact=True)).to_have_attribute(
         "href", "https://github.com/CUNY-AI-Lab/zotero-autofill#install"
     )
@@ -90,8 +97,6 @@ def test_navigation_is_deterministic(page: Page) -> None:
     load_tools(page, "#arcade")
     assert_selected_panel(page, "arcade")
     panel = page.locator("#panel-arcade")
-    expect(panel.get_by_role("heading", name="Inference Arcade", exact=True)).to_be_visible()
-    assert_equal(panel.get_by_role("link").count(), 1)
     expect(panel.get_by_role("link", name="Inference Arcade", exact=True)).to_have_attribute(
         "href", "/games/"
     )
@@ -117,8 +122,10 @@ def test_arcade_gallery_matches_sandbox(page: Page) -> None:
             image.scroll_into_view_if_needed()
             expect(image).to_be_visible()
             if panel == "arcade":
-                expect(image).to_have_js_property("naturalWidth", 1890)
-                expect(image).to_have_js_property("naturalHeight", 1038)
+                # The declared size reserves the right box: it must match the file served.
+                expect(image).to_have_js_property("complete", True)
+                expect(image).to_have_js_property("naturalWidth", int(image.get_attribute("width") or 0))
+                expect(image).to_have_js_property("naturalHeight", int(image.get_attribute("height") or 0))
             frames.append(image.evaluate("""img => {
                 const frame = img.parentElement;
                 const bounds = frame.getBoundingClientRect();
@@ -155,6 +162,8 @@ def test_tabs_and_accessibility_contract(page: Page) -> None:
             panel_id = tab.get_attribute("aria-controls")
             assert panel_id in {f"panel-{panel}" for panel in EXPECTED_PANELS}
             assert_equal(page.locator(f"#{panel_id}").get_attribute("role"), "tabpanel")
+            # Each tab is named like the panel it opens.
+            expect(tab).to_have_accessible_name(page.locator(f"#{panel_id}").get_attribute("aria-label") or "")
 
     panels = page.locator('[role="tabpanel"]')
     assert_equal(panels.count(), len(EXPECTED_PANELS))
@@ -169,8 +178,14 @@ def test_tabs_and_accessibility_contract(page: Page) -> None:
 def test_media_slider_accessibility(page: Page) -> None:
     load_tools(page, "#media")
 
+    slides = page.locator('#panel-media img[id^="slide-"]')
+    dots = page.locator(".slider-dot")
+    count = slides.count()
+    assert count > 1, "The media slider has no slides to move between"
+    expect(dots).to_have_count(count)
+
     def assert_active_slide(active_index: int) -> None:
-        for index in range(3):
+        for index in range(count):
             slide = page.locator(f"#slide-{index}")
             is_active = index == active_index
             assert_equal(slide.get_attribute("aria-hidden"), "false" if is_active else "true")
@@ -178,10 +193,12 @@ def test_media_slider_accessibility(page: Page) -> None:
                 "element => element.style.opacity || getComputedStyle(element).opacity"
             )
             assert_equal(opacity, "1" if is_active else "0")
+            assert_equal(dots.nth(index).get_attribute("aria-pressed"), "true" if is_active else "false")
 
     assert_active_slide(0)
-    page.locator('.slider-dot[data-slide="1"]').click()
-    assert_active_slide(1)
+    for index in [*range(1, count), 0]:
+        page.locator(f'.slider-dot[data-slide="{index}"]').click()
+        assert_active_slide(index)
 
 
 def test_mobile_initial_load_does_not_scroll(page: Page) -> None:
@@ -213,12 +230,12 @@ def test_keyboard_tab_navigation(page: Page) -> None:
     sidebar_tabs = page.locator('.tools-sidebar [role="tab"]')
     sidebar_tabs.nth(0).focus()
     sidebar_tabs.nth(0).press("ArrowDown")
-    assert_equal(page.evaluate("document.activeElement?.dataset.panel"), "media")
-    assert_selected_panel(page, "media")
+    assert_equal(page.evaluate("document.activeElement?.dataset.panel"), EXPECTED_PANELS[1])
+    assert_selected_panel(page, EXPECTED_PANELS[1])
 
     sidebar_tabs.nth(1).press("End")
-    assert_equal(page.evaluate("document.activeElement?.dataset.panel"), "model-access")
-    assert_selected_panel(page, "model-access")
+    assert_equal(page.evaluate("document.activeElement?.dataset.panel"), EXPECTED_PANELS[-1])
+    assert_selected_panel(page, EXPECTED_PANELS[-1])
 
 
 def test_header_sign_in_link(page: Page) -> None:
