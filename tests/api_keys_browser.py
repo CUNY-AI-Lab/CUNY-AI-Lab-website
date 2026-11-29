@@ -21,8 +21,8 @@ def main():
             page.set_viewport_size({"width": width, "height": 900})
             page.goto(f"{BASE_URL}/docs/api-keys/")
             expect(page.get_by_role("heading", name="Use the CAIL Model API", exact=True)).to_be_visible()
-            expect(page.locator("article pre")).to_have_count(3)
-            for section_id in ["setup-heading", "models-heading", "request-heading"]:
+            expect(page.locator("article pre")).to_have_count(4)
+            for section_id in ["setup-heading", "models-heading", "request-heading", "embeddings-heading"]:
                 section = page.locator(f'section[aria-labelledby="{section_id}"]')
                 expected = section.locator("pre code").text_content()
                 assert expected and "CAIL_API" in expected
@@ -57,10 +57,10 @@ def main():
         context = browser.new_context(java_script_enabled=False)
         page = context.new_page()
         page.goto(f"{BASE_URL}/docs/api-keys/")
-        expect(page.locator("article pre")).to_have_count(3)
+        expect(page.locator("article pre")).to_have_count(4)
         expect(page.get_by_role("button", name="Copy code:")).to_have_count(0)
         browser.close()
-    print("API documentation copy checks passed: three examples, keyboard, desktop/mobile, denial, unavailable clipboard, no JavaScript.")
+    print("API documentation copy checks passed: four examples, keyboard, desktop/mobile, denial, unavailable clipboard, no JavaScript.")
 
 
 if __name__ == "__main__":

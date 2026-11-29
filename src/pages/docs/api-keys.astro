@@ -78,6 +78,24 @@ export CAIL_API_KEY</code></pre>
               <p class="text-gray-600 leading-relaxed mt-4">The generated text is in <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">choices[0].message.content</code> in the JSON response.</p>
             </section>
 
+            <section aria-labelledby="embeddings-heading">
+              <h2 id="embeddings-heading" class="text-2xl font-bold font-display text-neutral-stone mb-3">Embed text</h2>
+              <p class="text-gray-600 leading-relaxed mb-4">An embeddings model turns each text into a list of numbers for search, clustering or retrieval. Send <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">POST /v1/embeddings</code> with an Embeddings model from the <a href={`${base}models/`} class="text-vibrant-700 underline underline-offset-2 hover:text-vibrant-800">Model Registry</a>, such as <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">bge-m3</code> when listed.</p>
+              <CopyCode label="Embed text">
+              <pre tabindex="0" class="overflow-x-auto p-4 text-sm leading-relaxed"><code>curl --fail-with-body --silent --show-error \
+  --request POST \
+  "$CAIL_API_BASE_URL/embeddings" \
+  --header "Authorization: Bearer $CAIL_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '&#123;
+    "model": "YOUR_EMBEDDINGS_MODEL_ID",
+    "input": ["First passage to embed.", "Second passage to embed."]
+  &#125;'</code></pre>
+              </CopyCode>
+              <p class="text-gray-600 leading-relaxed mt-4">Each vector is in <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">data[i].embedding</code>, in the same order as your input. Send one string or up to 32 strings per request. Each model returns vectors of its own fixed length, so the <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">dimensions</code> option is not supported, and you send text rather than token IDs. Embeddings are charged for input tokens only.</p>
+              <p class="text-gray-600 leading-relaxed mt-3">The OpenAI SDKs work without extra settings. In LangChain's <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">OpenAIEmbeddings</code>, set <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">check_embedding_ctx_length=False</code> so it sends text, and <code class="text-sm bg-gray-100 px-1.5 py-0.5 rounded">chunk_size=32</code> so each request stays within the limit.</p>
+            </section>
+
             <section aria-labelledby="limits-heading">
               <h2 id="limits-heading" class="text-2xl font-bold font-display text-neutral-stone mb-3">Understand quota and provider limits</h2>
               <p class="text-gray-600 leading-relaxed mb-4">Your allowance is shared across your personal API keys. Creating another key does not create another allowance.</p>
@@ -113,6 +131,7 @@ export CAIL_API_KEY</code></pre>
               <li><a href="#setup-heading" class="text-gray-600 hover:text-vibrant-700">Set up a request</a></li>
               <li><a href="#models-heading" class="text-gray-600 hover:text-vibrant-700">Find a model ID</a></li>
               <li><a href="#request-heading" class="text-gray-600 hover:text-vibrant-700">Send a chat request</a></li>
+              <li><a href="#embeddings-heading" class="text-gray-600 hover:text-vibrant-700">Embed text</a></li>
               <li><a href="#limits-heading" class="text-gray-600 hover:text-vibrant-700">Quota and provider limits</a></li>
               <li><a href="#data-heading" class="text-gray-600 hover:text-vibrant-700">Data handling</a></li>
               <li><a href="#recovery-heading" class="text-gray-600 hover:text-vibrant-700">Recover a key</a></li>
