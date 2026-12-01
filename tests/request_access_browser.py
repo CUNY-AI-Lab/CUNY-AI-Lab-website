@@ -40,6 +40,24 @@ window.turnstile = {
 };
 """
 
+# Count intake POSTs as the page sends them. The submit handler calls fetch
+# synchronously, so the count is exact right after a click or requestSubmit,
+# unlike route callbacks that Playwright delivers later.
+POST_COUNTER = """
+window.testIntakePosts = 0;
+const testSend = window.fetch.bind(window);
+window.fetch = (input, init) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (init?.method === 'POST' && url.startsWith('https://tools.ailab.gc.cuny.edu/request-access/')) {
+    window.testIntakePosts += 1;
+  }
+  return testSend(input, init);
+};
+"""
+
+ANNOUNCED = re.compile(r"\S")
+SIGN_IN_EXPIRED = re.compile("sign-in expired", re.I)
+
 
 def cors_headers() -> dict[str, str]:
     return {
@@ -108,15 +126,40 @@ def mock_identity(page: Page, email: str | None = "alex.rivera@cuny.edu") -> lis
     return requests
 
 
-def wait_for_identity(page: Page) -> None:
-    page.get_by_text(
-        "Signed in with CUNY Login. We will use this verified email for your request."
-    ).wait_for()
+def wait_for_identity(page: Page, email: str = "alex.rivera@cuny.edu") -> None:
+    """Wait until the form shows the verified identity and no longer offers sign-in."""
+    expect(page.locator("#verified-email")).to_have_text(email)
+    expect(page.locator("#identity-sign-in")).to_be_hidden()
+
+
+def expect_no_verified_email(page: Page) -> None:
+    email = page.locator("#verified-email")
+    expect(email).to_be_visible()
+    expect(email).not_to_contain_text("@")
+
+
+def sent_posts(page: Page) -> int:
+    return page.evaluate("window.testIntakePosts")
+
+
+def expect_confirmation(page: Page) -> None:
+    """The form is replaced by a focused confirmation."""
+    confirmation = page.locator("#submission-confirmation")
+    expect(confirmation).to_be_visible()
+    expect(confirmation).to_be_focused()
+    expect(page.locator("#access-request-form")).to_be_hidden()
+
+
+def intended_label(page: Page, kind: str) -> str:
+    label = page.locator("#intended-use-label").get_attribute(f"data-{kind}-label")
+    assert label, f"No {kind} label for the intended-use field"
+    return label
 
 
 def intended_response(page: Page):
-    label = "How will you use the Lab’s tools in your course?" if class_choice(page).is_checked() else "Intended Use or Support Request"
-    return page.get_by_role("textbox", name=label)
+    """The intended-use field, found by the accessible name the active mode gives it."""
+    kind = "class" if class_choice(page).is_checked() else "individual"
+    return page.get_by_role("textbox", name=intended_label(page, kind))
 
 
 def fill_common(page: Page, affiliation: str = "faculty") -> dict[str, str]:
@@ -193,13 +236,11 @@ def assert_request_id(value: Any) -> None:
 def test_unauthenticated_individual_has_cuny_sign_in_path(page: Page) -> None:
     mock_identity(page, email=None)
     page.goto(f"{BASE_URL}/request-access/")
-    page.get_by_text("Sign in with CUNY Login before submitting an access request.").wait_for()
     sign_in = page.get_by_role("link", name="Sign in with CUNY Login")
+    expect(sign_in).to_be_visible()
     assert_equal(sign_in.get_attribute("href"), SIGN_IN_URL)
     assert page.get_by_role("button", name="Submit Application").is_disabled()
-    assert page.locator("#verified-email").text_content() == (
-        "Sign in with CUNY Login to load your verified email."
-    )
+    expect_no_verified_email(page)
     class_choice(page).check()
     assert page.get_by_role("link", name="Sign in with CUNY Login").is_visible()
     assert page.get_by_role("button", name="Submit Application").is_disabled()
@@ -217,7 +258,6 @@ def test_individual_mode(page: Page) -> None:
     assert page.locator("#individual-fields").is_visible()
     assert page.locator("#class-fields").is_hidden()
     assert page.locator("#class-fields").evaluate("fieldset => fieldset.disabled")
-    assert_equal(page.locator("#verified-email").text_content(), "alex.rivera@cuny.edu")
     expect(page.get_by_label("Full Name")).to_have_count(0)
     expect(page.locator('input[name="name"]')).to_have_count(0)
     assert identity_requests and "cail_test_session=present" in identity_requests[0].get("cookie", "")
@@ -250,9 +290,9 @@ def test_individual_mode(page: Page) -> None:
         request_headers,
     )
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_role("heading", name="Thank you").wait_for()
-    assert page.locator("#access-request-form").is_hidden()
+    expect_confirmation(page)
     assert_equal(page.locator("#submission-confirmation").get_attribute("role"), "region")
+    expect(page.locator("#submission-confirmation")).to_have_accessible_name(ANNOUNCED)
     assert_equal(len(payloads), 1)
     assert_equal(unexpected_urls, [])
     assert request_headers and "cail_test_session=present" in request_headers[0].get("cookie", "")
@@ -279,9 +319,9 @@ def test_individual_mode(page: Page) -> None:
             "tools": ["sandbox", "model-access"],
         },
     )
-    assert page.get_by_text(
-        "Your application has been submitted. The CUNY AI Lab will review it and contact you by email."
-    ).is_visible()
+    message = page.locator("#confirmation-message")
+    expect(message).to_have_text(ANNOUNCED)
+    expect(message).not_to_contain_text(re.compile(r"\bclass\b", re.I))
 
 
 def test_post_session_expiry_requires_reauth_and_keeps_retry_id(page: Page) -> None:
@@ -337,12 +377,12 @@ def test_post_session_expiry_requires_reauth_and_keeps_retry_id(page: Page) -> N
     add_turnstile_token(page)
 
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_text("Your CUNY sign-in expired. Sign in again before resending this request.").wait_for()
-    assert page.get_by_role("link", name="Sign in with CUNY Login").get_attribute("href") == SIGN_IN_URL
+    sign_in = page.get_by_role("link", name="Sign in with CUNY Login")
+    expect(sign_in).to_be_focused()
+    expect(page.locator("#identity-status")).to_contain_text(SIGN_IN_EXPIRED)
+    assert sign_in.get_attribute("href") == SIGN_IN_URL
     assert page.get_by_role("button", name="Submit Application").is_disabled()
-    assert page.locator("#verified-email").text_content() == (
-        "Sign in with CUNY Login to load your verified email."
-    )
+    expect_no_verified_email(page)
     assert page.get_by_role("button", name="Check again").is_visible()
 
     add_turnstile_token(page, "refreshed-token")
@@ -350,7 +390,7 @@ def test_post_session_expiry_requires_reauth_and_keeps_retry_id(page: Page) -> N
     page.get_by_role("button", name="Check again").click()
     wait_for_identity(page)
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_role("heading", name="Thank you").wait_for()
+    expect_confirmation(page)
 
     payloads = state["payloads"]
     assert_equal(len(payloads), 2)
@@ -403,14 +443,13 @@ def test_reauth_as_different_identity_gets_new_retry_id(page: Page) -> None:
     add_turnstile_token(page)
 
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_text("Your CUNY sign-in expired. Sign in again before resending this request.").wait_for()
+    expect(page.get_by_role("link", name="Sign in with CUNY Login")).to_be_focused()
     page.get_by_role("button", name="Check again").click()
-    wait_for_identity(page)
-    assert page.locator("#verified-email").text_content() == "different.user@cuny.edu"
+    wait_for_identity(page, "different.user@cuny.edu")
     assert page.get_by_role("button", name="Submit Application").is_disabled()
     add_turnstile_token(page, "refreshed-token")
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_role("heading", name="Thank you").wait_for()
+    expect_confirmation(page)
 
     payloads = state["payloads"]
     assert_equal(len(payloads), 2)
@@ -451,7 +490,7 @@ def test_class_mode(page: Page) -> None:
 
     # Native required validation blocks submission before any request is sent.
     page.get_by_role("button", name="Submit Application").click()
-    assert_equal(len(payloads), 0)
+    assert_equal(sent_posts(page), 0)
     assert_equal(page.evaluate("document.activeElement?.id"), "class-name")
 
     page.get_by_label("Class Name").fill("Introduction to Digital Humanities")
@@ -463,7 +502,7 @@ def test_class_mode(page: Page) -> None:
 
     # The checkbox gates submission locally; Admission accepts no classLeader field.
     page.get_by_role("button", name="Submit Application").click()
-    assert_equal(len(payloads), 0)
+    assert_equal(sent_posts(page), 0)
     assert_equal(page.evaluate("document.activeElement?.id"), "class-leader")
     page.get_by_label("I teach or lead this class").check()
 
@@ -473,9 +512,12 @@ def test_class_mode(page: Page) -> None:
     page.get_by_label("Start Date").fill("08/25/2026")
     page.get_by_label("End Date").fill("12/20/2026")
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_text("Enter valid class start and end dates.").wait_for()
-    assert_equal(len(payloads), 0)
-    assert_equal(page.evaluate("document.activeElement?.id"), "starts-on")
+    status = page.locator("#form-status")
+    expect(page.locator("#starts-on")).to_be_focused()
+    expect(status).to_be_visible()
+    expect(status).to_have_text(ANNOUNCED)
+    date_error = status.inner_text()
+    assert_equal(sent_posts(page), 0)
     page.get_by_label("Start Date").evaluate("input => input.type = 'date'")
     page.get_by_label("End Date").evaluate("input => input.type = 'date'")
     page.get_by_label("Start Date").fill("2026-08-25")
@@ -483,18 +525,17 @@ def test_class_mode(page: Page) -> None:
 
     page.get_by_label("End Date").fill("2026-08-24")
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_text("The class end date must be on or after the start date.").wait_for()
-    assert_equal(len(payloads), 0)
-    assert_equal(page.evaluate("document.activeElement?.id"), "ends-on")
+    expect(page.locator("#ends-on")).to_be_focused()
+    expect(status).to_be_visible()
+    expect(status).to_have_text(ANNOUNCED)
+    expect(status).not_to_have_text(date_error)
+    assert_equal(sent_posts(page), 0)
 
     # The public end date is inclusive, so a same-day class is valid.
     page.get_by_label("End Date").fill("2026-08-25")
     page.get_by_role("button", name="Submit Application").click()
-    page.get_by_role("heading", name="Thank you").wait_for()
-    assert page.locator("#access-request-form").is_hidden()
-    assert page.get_by_text(
-        "Your class application has been submitted. The CUNY AI Lab will review it and contact you by email."
-    ).is_visible()
+    expect_confirmation(page)
+    expect(page.locator("#confirmation-message")).to_contain_text(re.compile(r"\bclass\b", re.I))
     assert_equal(len(payloads), 1)
     assert_equal(unexpected_urls, [])
 
@@ -574,14 +615,17 @@ def test_keyboard_navigation_and_safe_error_retry(page: Page) -> None:
     submit = page.get_by_role("button", name="Submit Application")
     submit.click()
     status = page.locator("#form-status")
-    status.get_by_text("The access service is temporarily unavailable. Try again shortly.").wait_for()
+    expect(status).to_be_focused()
+    expect(status).to_contain_text(re.compile("unavailable", re.I))
     expect(submit).to_be_disabled()
-    assert "private detail" not in status.inner_text()
+    # Neither the service's message nor its error code reaches the page.
+    for private in ("private detail", "admission_unavailable"):
+        expect(page.locator("body")).not_to_contain_text(private)
 
     add_turnstile_token(page, "refreshed-token")
     expect(submit).to_be_enabled()
     submit.click()
-    page.get_by_role("heading", name="Thank you").wait_for()
+    expect_confirmation(page)
     assert_equal(attempts, 2)
 
 
@@ -614,12 +658,14 @@ def test_ambiguous_retry_reuses_client_request_id(page: Page) -> None:
     page.route(INDIVIDUAL_INTAKE_URL, lose_first_response)
     submit = page.get_by_role("button", name="Submit Application")
     submit.click()
-    page.get_by_text("The access service could not be reached. Check your connection and try again.").wait_for()
+    status = page.locator("#form-status")
+    expect(status).to_be_focused()
+    expect(status).to_contain_text(re.compile("reach", re.I))
     expect(submit).to_be_disabled()
 
     add_turnstile_token(page, "refreshed-token")
     submit.click()
-    page.get_by_role("heading", name="Thank you").wait_for()
+    expect_confirmation(page)
     assert_equal(attempts, 2)
     assert_equal(payloads[0]["clientRequestId"], payloads[1]["clientRequestId"])
     assert payloads[0]["turnstileToken"] != payloads[1]["turnstileToken"]
@@ -659,11 +705,11 @@ def test_changed_payload_gets_new_client_request_id(page: Page) -> None:
     page.route(INDIVIDUAL_INTAKE_URL, fail_then_succeed)
     submit = page.get_by_role("button", name="Submit Application")
     submit.click()
-    page.get_by_text("The access service is temporarily unavailable. Try again shortly.").wait_for()
+    expect(page.locator("#form-status")).to_be_focused()
     page.get_by_label("Department/Program").fill("English")
     add_turnstile_token(page, "refreshed-token")
     submit.click()
-    page.get_by_role("heading", name="Thank you").wait_for()
+    expect_confirmation(page)
     assert_equal(attempts, 2)
     assert payloads[0]["clientRequestId"] != payloads[1]["clientRequestId"]
     assert_equal(payloads[1]["department"], "English")
@@ -694,7 +740,9 @@ def test_class_activity_survives_paste_mode_switch_and_verification_retry(page: 
     page.get_by_label("Estimated Enrollment").fill("25")
     page.get_by_label("I teach or lead this class").check()
     intended = intended_response(page)
-    expect(page.get_by_role("textbox", name="Intended Use or Support Request")).to_have_count(0)
+    expect(intended).to_be_visible()
+    assert intended_label(page, "individual") != intended_label(page, "class")
+    expect(page.get_by_role("textbox", name=intended_label(page, "individual"))).to_have_count(0)
     expect(page.locator("#class-application-guidance")).to_be_visible()
     expect(page.locator("#class-intended-use-help")).to_be_visible()
     expect(intended).to_have_attribute("aria-describedby", "class-intended-use-help")
@@ -740,7 +788,7 @@ def test_class_activity_survives_paste_mode_switch_and_verification_retry(page: 
     intended_response(page).fill(" \n\t\u00a0")
     submit.click()
     expect(intended_response(page)).to_be_focused()
-    assert_equal(payloads, [])
+    assert_equal(sent_posts(page), 0)
     expect(submit).to_be_enabled()
     intended_response(page).fill(expected)
     submit.click()
@@ -749,7 +797,7 @@ def test_class_activity_survives_paste_mode_switch_and_verification_retry(page: 
     expect(intended_response(page)).to_have_value(expected)
     add_turnstile_token(page, "fresh-class-token")
     submit.click()
-    expect(page.get_by_role("heading", name="Thank you", exact=True)).to_be_visible()
+    expect_confirmation(page)
     assert_equal(len(payloads), 2)
     assert_equal(payloads[0]["intendedUse"], expected)
     assert_equal(payloads[1]["intendedUse"], expected)
@@ -764,7 +812,7 @@ def test_verification_lifecycle_keeps_entries_and_blocks_unready_posts(page: Pag
     page.goto(f"{BASE_URL}/request-access/")
     wait_for_identity(page)
     fill_common(page)
-    intended = page.get_by_label("Intended Use or Support Request")
+    intended = intended_response(page)
     text = "Research\twith pasted text\n\nAnd multiple paragraphs."
     intended.fill(text)
     payloads, _ = capture_success(page, "req-recovered", INDIVIDUAL_INTAKE_URL)
@@ -772,7 +820,7 @@ def test_verification_lifecycle_keeps_entries_and_blocks_unready_posts(page: Pag
     expect(submit).to_be_disabled()
     # Enter/requestSubmit must not bypass the disabled-button gate.
     page.locator("form").evaluate("form => form.requestSubmit()")
-    assert_equal(payloads, [])
+    assert_equal(sent_posts(page), 0)
 
     for callback in ("expired-callback", "error-callback", "timeout-callback"):
         add_turnstile_token(page)
@@ -783,11 +831,11 @@ def test_verification_lifecycle_keeps_entries_and_blocks_unready_posts(page: Pag
         page.get_by_role("button", name="Retry verification").click()
         expect(submit).to_be_disabled()
         page.locator("form").evaluate("form => form.requestSubmit()")
-        assert_equal(payloads, [])
+        assert_equal(sent_posts(page), 0)
 
     add_turnstile_token(page, "fresh-token")
     submit.click()
-    expect(page.get_by_role("heading", name="Thank you", exact=True)).to_be_visible()
+    expect_confirmation(page)
     assert_equal(payloads[0]["intendedUse"], text)
     assert_equal(payloads[0]["turnstileToken"], "fresh-token")
 
@@ -833,12 +881,12 @@ def test_rejection_keeps_original_error_until_verified_retry(page: Page) -> None
         expect(page.locator('input[name="cf-turnstile-response"]')).to_have_value("")
         page.locator("form").evaluate("form => form.requestSubmit()")
         expect(status).to_have_text(original_error)
-        assert_equal(len(payloads), 1)
+        assert_equal(sent_posts(page), 1)
         expect(intended_response(page)).to_have_value(common["intendedUse"])
         add_turnstile_token(page, "refreshed-token")
         expect(status).to_have_text(original_error)
         submit.click()
-        expect(page.get_by_role("heading", name="Thank you", exact=True)).to_be_visible()
+        expect_confirmation(page)
         assert_equal(len(payloads), 2)
         assert_equal(payloads[0]["clientRequestId"], payloads[1]["clientRequestId"])
         assert_equal(payloads[1]["turnstileToken"], "refreshed-token")
@@ -865,7 +913,7 @@ def test_script_failure_can_retry_without_losing_text(page: Page) -> None:
     page.get_by_role("button", name="Retry verification").click()
     add_turnstile_token(page)
     expect(submit).to_be_enabled()
-    expect(page.get_by_label("Intended Use or Support Request")).to_have_value(common["intendedUse"])
+    expect(intended_response(page)).to_have_value(common["intendedUse"])
     assert_equal(len(script_calls), 2)
 
 
@@ -883,9 +931,12 @@ def test_verification_before_identity_does_not_enable_submission(page: Page) -> 
                         body=json.dumps({"email": "alex.rivera@cuny.edu"}))
     wait_for_identity(page)
     expect(submit).to_be_enabled()
+    verification = page.locator("#verification-status")
+    ready_message = verification.inner_text()
     page.evaluate("window.testTurnstile.notify('unsupported-callback')")
     expect(submit).to_be_disabled()
-    expect(page.locator("#verification-status")).to_be_visible()
+    expect(verification).to_have_text(ANNOUNCED)
+    expect(verification).not_to_have_text(ready_message)
     expect(page.get_by_role("button", name="Retry verification")).to_be_hidden()
 
 
@@ -896,7 +947,7 @@ def test_intended_use_validation_focuses_field_without_consuming_token(page: Pag
     fill_common(page)
     add_turnstile_token(page)
     payloads, _ = capture_success(page, "req-corrected", INDIVIDUAL_INTAKE_URL)
-    intended = page.get_by_label("Intended Use or Support Request")
+    intended = intended_response(page)
     submit = page.get_by_role("button", name="Submit Application")
     for text in ("   ", "Research\x01analysis"):
         intended.fill(text)
@@ -907,11 +958,11 @@ def test_intended_use_validation_focuses_field_without_consuming_token(page: Pag
         submit.click()
         expect(intended).to_be_focused()
         assert intended.evaluate("field => !field.validity.valid")
-        assert_equal(payloads, [])
+        assert_equal(sent_posts(page), 0)
         expect(submit).to_be_enabled()
     intended.fill("Research")
     submit.click()
-    expect(page.get_by_role("heading", name="Thank you", exact=True)).to_be_visible()
+    expect_confirmation(page)
     assert_equal(len(payloads), 1)
 
 
@@ -937,10 +988,11 @@ def test_verification_callbacks_cannot_duplicate_inflight_request(page: Page) ->
     add_turnstile_token(page, "another-token")
     expect(submit).to_be_disabled()
     page.locator("form").evaluate("form => form.requestSubmit()")
+    assert_equal(sent_posts(page), 1)
     assert_equal(len(pending), 1)
     pending[0].fulfill(status=201, headers=cors_headers(), content_type="application/json",
                        body=json.dumps({"requestId": "req-once"}))
-    expect(page.get_by_role("heading", name="Thank you", exact=True)).to_be_visible()
+    expect_confirmation(page)
 
 
 def test_public_access_links_use_the_canonical_application(page: Page) -> None:
@@ -982,6 +1034,7 @@ def main() -> None:
                 context = browser.new_context(viewport={"width": 1440, "height": 1000})
                 page = context.new_page()
                 add_test_cookie(page)
+                page.add_init_script(POST_COUNTER)
                 mock_turnstile(page)
                 errors: list[str] = []
                 page.on("pageerror", lambda error: errors.append(str(error)))

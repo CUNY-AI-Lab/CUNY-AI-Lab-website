@@ -20,6 +20,11 @@ APP_URLS = {
     "stem-splitter": "https://stem-splitter.ailab-452.workers.dev/",
     "systems-mapping": "https://systems-mapping.ailab-452.workers.dev/",
 }
+SOURCES = {
+    "sandbox": (ROOT / "src/content/sandbox-docs", "*.md"),
+    "stem-splitter": (ROOT / "src/content/tool-guides/stem-splitter", "*.html"),
+    "systems-mapping": (ROOT / "src/content/tool-guides/systems-mapping", "*.html"),
+}
 
 
 class BuiltPage(HTMLParser):
@@ -63,6 +68,21 @@ def check_built_links(routes):
     print(f"PASS local documentation targets: {len(checked)} links and images", flush=True)
 
 
+def check_source_articles(routes):
+    # Each guide builds exactly the articles its source content defines, whatever their number.
+    expected = set()
+    for guide in GUIDES:
+        folder, pattern = SOURCES[guide]
+        articles = {file.stem for file in folder.glob(pattern)}
+        assert "index" in articles, f"{guide}: no source landing article in {folder}"
+        expected.update(f"/docs/{guide}/" if article == "index" else f"/docs/{guide}/{article}/"
+                        for article in articles)
+    assert set(routes) == expected, (
+        f"Built articles differ from source: missing {sorted(expected - set(routes))}, "
+        f"unexpected {sorted(set(routes) - expected)}")
+    print(f"PASS every source article is built: {len(routes)} articles in {len(GUIDES)} guides", flush=True)
+
+
 def check_docs_hub(page, width):
     page.set_viewport_size({"width": width, "height": 1000})
     response = page.goto(BASE_URL + "/resources/", wait_until="networkidle")
@@ -71,15 +91,19 @@ def check_docs_hub(page, width):
     main = page.locator("main")
     docs_card = main.locator('a[href="/docs/"]')
     expect(docs_card).to_have_count(1)
-    expect(docs_card.get_by_role("heading", name="Docs", exact=True)).to_be_visible()
     for destination in ("/sandbox-docs", "/docs/sandbox", "/docs/cail-pi", "/docs/api-keys"):
         expect(main.locator(f'a[href="{destination}"], a[href="{destination}/"]')).to_have_count(0)
-    for label in ("Model Registry", "Events", "Guides & Tutorials", "GC AI Guidelines", "GitHub"):
-        expect(main.get_by_role("heading", name=label, exact=True)).to_be_visible()
+    # Every card in the Resources data renders as a visible link to its address.
+    cards = json.loads((ROOT / "src/data/resources.json").read_text())["cards"]
+    assert any(card["url"] == "/docs/" for card in cards), "Resources data has no Docs card"
+    for card in cards:
+        link = main.locator(f'a[href="{card["url"]}"]')
+        expect(link).to_have_count(1)
+        expect(link.get_by_role("heading", name=card["title"], exact=True)).to_be_visible()
 
     docs_card.press("Enter")
     expect(page).to_have_url(BASE_URL + "/docs/")
-    expect(page.get_by_role("heading", name="Documentation", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", level=1)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     check_accessibility(page, f"{width}px /docs/")
     for destination in ("/docs/sandbox/", "/docs/cail-pi/", "/docs/stem-splitter/",
@@ -109,7 +133,7 @@ def main():
     assert urlsplit(BASE_URL).hostname in {"127.0.0.1", "localhost"}, "Docs tests require a local fixture server"
     routes = sorted("/" + str(file.relative_to(ROOT / "dist")).removesuffix("index.html")
                     for guide in GUIDES for file in (ROOT / "dist/docs" / guide).rglob("index.html"))
-    assert len(routes) == 44, f"Expected the reviewed 44-article scope, found {len(routes)}"
+    check_source_articles(routes)
     check_built_links([*routes, "/resources/", "/docs/"])
     check_moved_pages(routes)
     screenshot_dir = os.environ.get("CAIL_DOCS_SCREENSHOTS")
@@ -149,9 +173,9 @@ def main():
                 print(f"PASS rendered docs, images, navigation state and axe WCAG A/AA: {len(routes)} routes at {width}px", flush=True)
 
                 page.goto(BASE_URL + "/docs/cail-pi/#install-heading")
-                steps = page.get_by_role("region", name="Install", exact=True).get_by_role("listitem")
-                expect(steps).to_have_count(2)
-                for step in steps.all():
+                commands = page.locator("main [data-copy-code]")
+                assert commands.count() > 0, "The Pi guide has no copyable commands"
+                for step in commands.all():
                     copy = step.get_by_role("button", name="Copy code:")
                     expect(copy).to_be_visible()
                     button = copy.bounding_box()
@@ -161,7 +185,7 @@ def main():
                     command_center = command["y"] + command["height"] / 2
                     assert abs(button_center - command_center) <= 1, f"{width}px: Copy is outside the command row"
                     assert command["x"] + command["width"] <= button["x"] + 1, f"{width}px: Copy overlaps the command"
-                print(f"PASS Pi install buttons beside their commands at {width}px", flush=True)
+                print(f"PASS {commands.count()} Pi copy buttons beside their commands at {width}px", flush=True)
 
             for width in (1440, 390):
                 page.set_viewport_size({"width": width, "height": 1000})

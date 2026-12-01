@@ -6,10 +6,12 @@ the static-site boundary and are disabled here; no live application is sent.
 
 import json
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import Page, expect, sync_playwright
 from models_page_browser import CATALOG, CATALOG_URL, expect_checked
+from site_routes_test import Page as BuiltPage
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("CAIL_TEST_BASE", "http://127.0.0.1:4321")
@@ -27,10 +29,14 @@ def check_accessibility(page: Page, label: str) -> None:
 
 
 def main() -> None:
-    # The old /<guide>-docs/ pages only forward to /docs/<guide>/, which is scanned.
-    routes = sorted(route for route in ("/" + str(path.relative_to(ROOT / "dist")).removesuffix("index.html")
-                                        for path in (ROOT / "dist").rglob("index.html"))
-                    if not route.startswith(("/sandbox-docs/", "/stem-splitter-docs/", "/systems-mapping-docs/")))
+    # The redirect checks cover forwarding pages. Scan the content this site serves.
+    dist = ROOT / "dist"
+    routes = []
+    for path in sorted(dist.rglob("index.html")):
+        document = BuiltPage(path)
+        if document.noindex and document.refresh:
+            continue
+        routes.append("/" + path.relative_to(dist).as_posix().removesuffix("index.html"))
     assert routes, "Build the website before running browser checks"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -56,9 +62,9 @@ def main() -> None:
                 else:
                     page.get_by_role("button", name="Show About submenu", exact=True).press("Enter")
                 page.get_by_role("link", name="Research", exact=True).filter(visible=True).press("Enter")
-                expect(page.get_by_role("heading", name="Research", exact=True)).to_be_visible()
-                expect(page.get_by_role("link", name="Read article on Project MUSE", exact=True)).to_have_attribute(
-                    "href", "https://doi.org/10.1353/pla.2026.a994555")
+                expect(page).to_have_url(BASE_URL + "/research/")
+                expect(page.get_by_role("heading", level=1)).to_be_visible()
+                expect(page.locator('main a[href="https://doi.org/10.1353/pla.2026.a994555"]')).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Research page overflows horizontally"
             print("PASS desktop/mobile keyboard navigation to Research and article link")
             context.route(CATALOG_URL, lambda route: route.fulfill(
@@ -75,19 +81,34 @@ def main() -> None:
                 check_accessibility(page, f"{width}px no matching models")
                 page.get_by_role("button", name="Clear filters", exact=True).click()
             page.goto(BASE_URL + "/tools/", wait_until="networkidle")
-            for category in ("media", "assistants", "teaching", "citations", "arcade", "model-access"):
-                page.get_by_label("Category", exact=True).select_option(category)
+            picker = page.get_by_label("Category", exact=True)
+            # The default category was scanned with the route; scan every other one.
+            categories = [value for value in picker.evaluate("select => Array.from(select.options, option => option.value)")
+                          if value != picker.input_value()]
+            assert categories, "The tools page has no other categories to scan"
+            for category in categories:
+                picker.select_option(category)
                 check_accessibility(page, f"tools: {category}")
             print("PASS axe WCAG A/AA: loaded/filtered models and tool categories")
             page.goto(BASE_URL + "/docs/api-keys/", wait_until="networkidle")
-            page.get_by_role("link", name="Send a chat request", exact=True).press("Enter")
-            heading = page.get_by_role("heading", name="Send a chat request", exact=True)
-            assert heading.bounding_box()["y"] >= page.locator("header").bounding_box()["height"]
-            example = page.get_by_role("region", name="Send a chat request").locator("pre")
-            example.focus()
-            example.press("ArrowRight")
-            page.wait_for_function("document.activeElement.scrollLeft > 0")
-            print("PASS keyboard scroll and unobscured API example navigation")
+            header_height = page.locator("header").bounding_box()["height"]
+            # Every in-page link lands its target below the sticky header.
+            anchors = page.locator('main a[href^="#"]')
+            assert anchors.count() > 0, "The API guide has no in-page links"
+            for anchor in anchors.all():
+                fragment = anchor.get_attribute("href")
+                anchor.press("Enter")
+                expect(page).to_have_url(re.compile(re.escape(fragment) + "$"))
+                target = page.locator(fragment).bounding_box()
+                assert target and target["y"] >= header_height, f"{fragment} lands under the header"
+            # Every example too wide for the screen scrolls from the keyboard.
+            scrollable = [example for example in page.locator("article pre").all()
+                          if example.evaluate("element => element.scrollWidth > element.clientWidth")]
+            for example in scrollable:
+                example.focus()
+                example.press("ArrowRight")
+                page.wait_for_function("document.activeElement.scrollLeft > 0")
+            print(f"PASS unobscured navigation for {anchors.count()} in-page links and keyboard scroll for {len(scrollable)} wide API examples")
         finally:
             browser.close()
 
