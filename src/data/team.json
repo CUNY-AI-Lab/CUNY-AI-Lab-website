@@ -54,7 +54,7 @@
   ],
   "fellows": {
     "years": "2026–2027",
-    "description": "Fellows test and document Lab tools, help instructors bring them into their courses, and support workshops and outreach.",
+    "description": "Our fellows support CAIL’s work by testing and documenting our tools, helping instructors bring them into their courses, and running workshops with us for the CUNY community.",
     "members": [
       {
         "name": "Kay Kim",
@@ -95,21 +95,24 @@
   },
   "research_affiliates": {
     "years": "2026–2027",
-    "description": "Research Affiliates meet in a peer-led group to share work in progress, give each other feedback, and explore collaborations on AI research.",
+    "description": "Our research affiliates bring their own questions about AI to a peer-led group where they share work in progress, give each other feedback, and find ways to collaborate.",
     "members": [
       {
         "name": "Travis Bartley",
-        "description": "Multilingual speech recognition and language technology",
+        "degree": "Ph.D. candidate",
+        "program": "English",
         "photo": "images/team/travis-bartley.jpg"
       },
       {
         "name": "Evan Misshula",
-        "description": "Machine learning and criminal justice data",
+        "degree": "Ph.D. candidate",
+        "program": "Criminal Justice",
         "photo": "images/team/evan-misshula.jpg"
       },
       {
         "name": "Guillermo Sardi",
-        "description": "Democratic backsliding, criminal governance, and AI methods for political science",
+        "degree": "Ph.D. candidate",
+        "program": "Political Science",
         "photo": "images/team/guillermo-sardi.jpg"
       }
     ]
