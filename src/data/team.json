@@ -54,6 +54,7 @@
   ],
   "fellows": {
     "years": "2026–2027",
+    "description": "Fellows test and document Lab tools, help instructors bring them into their courses, and support workshops and outreach.",
     "members": [
       {
         "name": "Kay Kim",
@@ -89,6 +90,27 @@
         "program": "Earth and Environmental Sciences",
         "photo": "images/team/parisa-setayesh.jpg",
         "photo_position": "center"
+      }
+    ]
+  },
+  "research_affiliates": {
+    "years": "2026–2027",
+    "description": "Research Affiliates meet in a peer-led group to share work in progress, give each other feedback, and explore collaborations on AI research.",
+    "members": [
+      {
+        "name": "Travis Bartley",
+        "description": "Multilingual speech recognition and language technology",
+        "photo": "images/team/travis-bartley.jpg"
+      },
+      {
+        "name": "Evan Misshula",
+        "description": "Machine learning and criminal justice data",
+        "photo": "images/team/evan-misshula.jpg"
+      },
+      {
+        "name": "Guillermo Sardi",
+        "description": "Democratic backsliding, criminal governance, and AI methods for political science",
+        "photo": "images/team/guillermo-sardi.jpg"
       }
     ]
   },

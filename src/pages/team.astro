@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL;
 const jsonPath = path.join(process.cwd(), 'src/data/team.json');
 const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
-// Fellows display in alphabetical order by last name.
+// Cohort members display in alphabetical order by last name.
 const lastName = (name: string) => name.split(' ').at(-1) ?? name;
 const byLastName = (a: { name: string }, b: { name: string }) =>
   lastName(a.name).localeCompare(lastName(b.name)) || a.name.localeCompare(b.name);
@@ -57,10 +57,26 @@ const byLastName = (a: { name: string }, b: { name: string }) =>
   <!-- Fellows Section -->
   <section class="py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="text-2xl font-bold font-display text-neutral-stone mb-8">Fellows, {data.fellows.years}</h2>
+      <h2 class="text-2xl font-bold font-display text-neutral-stone mb-3">Fellows, {data.fellows.years}</h2>
+      <p class="max-w-prose text-gray-600 mb-8">{data.fellows.description}</p>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 justify-items-center">
         {[...data.fellows.members].sort(byLastName).map((fellow: any) => <FellowCard {...fellow} />)}
       </div>
+    </div>
+  </section>
+
+  <!-- Research Affiliates Section -->
+  <section class="py-16 bg-neutral-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold font-display text-neutral-stone mb-3">Research Affiliates, {data.research_affiliates.years}</h2>
+      <p class="max-w-prose text-gray-600 mb-8">{data.research_affiliates.description}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center max-w-5xl">
+        {[...data.research_affiliates.members].sort(byLastName).map((affiliate: any) => <FellowCard {...affiliate} />)}
+      </div>
+      <p class="mt-6 text-sm text-gray-600">
+        Travis Bartley photo from the <a class="text-vibrant-600 underline" href="https://cunyhumanitiesalliance.org/humanities-alliance-fellows/">CUNY Humanities Alliance</a>,
+        <a class="text-vibrant-600 underline" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, cropped for display.
+      </p>
     </div>
   </section>
 
