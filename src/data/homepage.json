@@ -69,5 +69,9 @@
       "text": "Apply for a class",
       "url": "/request-access/"
     }
+  },
+  "blog": {
+    "heading": "From the blog",
+    "link": "All blog posts"
   }
 }

@@ -1,20 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
-import { getCollection } from 'astro:content';
+import { formatAuthors, formatPostDate, getPublishedPosts } from '../../lib/blog';
 
 const base = import.meta.env.BASE_URL;
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const dateFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-
-const formatAuthors = (authors: string[]) => {
-  if (authors.length === 1) return authors[0];
-  if (authors.length === 2) return `${authors[0]} and ${authors[1]}`;
-  return `${authors.slice(0, -1).join(', ')}, and ${authors[authors.length - 1]}`;
-};
+const posts = await getPublishedPosts();
 ---
 
 <BaseLayout title="Blog - CUNY AI Lab">
@@ -39,7 +30,7 @@ const formatAuthors = (authors: string[]) => {
             <li>
               <article>
                 <p class="text-xs uppercase tracking-wide text-gray-500 mb-2">
-                  <time datetime={post.data.pubDate.toISOString()}>{dateFmt.format(post.data.pubDate)}</time>
+                  <time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
                   <span aria-hidden="true"> · </span>
                   <span>{formatAuthors(post.data.authors)}</span>
                 </p>

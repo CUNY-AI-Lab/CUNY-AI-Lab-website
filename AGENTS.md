@@ -79,6 +79,7 @@ The Tailwind content glob includes `.json` files: `'./src/**/*.{astro,html,js,js
 **Blog:**
 - Staging/publish workflow: commit new posts with `draft: true` and a future `pubDate`; on publish day, flip `draft: false` and push.
 - Both `index.astro` and `[slug].astro` filter `!data.draft`, and `rss.xml` excludes drafts — so a `draft: true` post is hidden from the index, its own URL, and the feed. To preview locally, temporarily set `draft: false`.
+- The home page's "From the blog" section shows the three newest published posts, so a new post appears there without another edit. Its heading and link text are in `src/data/homepage.json`; `src/lib/blog.ts` holds the post query and the date and author formatting shared by every blog listing.
 - Tags are clickable: `src/pages/blog/tags/[tag].astro` builds one archive per unique tag from non-draft posts. Keep tags URL-safe kebab-case because the tag value is used as the route parameter.
 - `[slug].astro` gives post images (`.post-content figure img`) a click-to-enlarge lightbox via a native `<dialog>` (Esc/backdrop/button to close). Images are already clickable — don't reinvent it. Top-of-post media uses `<figure>`/`<figcaption>`.
 
