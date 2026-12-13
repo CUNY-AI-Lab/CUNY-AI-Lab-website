@@ -45,7 +45,7 @@ Much as previous explorations of AI tools and practices, such as when I was a HA
 
 [^1]: This [longer reflection](http://www.bruno-latour.fr/node/639) Latour wrote on the subject of ecomodernism should be read in parallel to the shorter essay as it helps contextualize his broader argument.
 
-[^2]: For an extended workshop on this, check out [this lesson on the DHRIFT platform](https://app.dhrift.org/dynamic?user=GC-DRI&repo=DRI26&file=command-line&instUser=GC-DRI&instRepo=GCDRI26Schedule), authored by fellow GC graduate student fellows. Also take a look at the [CLI Adventures game](https://zmuhls.github.io/cli-adventures/), created by CAIL Co-Founder Zach Muhlbauer.
+[^2]: For an extended workshop on this, check out [this lesson on the DHRIFT platform](https://app.dhrift.org/dynamic?user=GC-DRI&repo=DRI26&file=command-line&instUser=GC-DRI&instRepo=GCDRI26Schedule), authored by fellow GC graduate student fellows. Also take a look at the [CLI Adventures game](https://cli-adventures.ailab-452.workers.dev/), created by CAIL Co-Founder Zach Muhlbauer.
 
 [^3]: It is also worth considering to what extent the reverse is true: agents prompting interactions and responses from their human 'users' to get desired outcomes. This is a frequent theme in dystopian narratives about sentient technology run amok.
 
