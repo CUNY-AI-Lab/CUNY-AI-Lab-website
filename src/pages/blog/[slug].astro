@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
+import { formatAuthors, formatPostDate, getPublishedPosts } from '../../lib/blog';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const posts = await getPublishedPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -15,14 +16,6 @@ interface Props { post: CollectionEntry<'blog'>; }
 const { post } = Astro.props;
 const { Content } = await render(post);
 const base = import.meta.env.BASE_URL;
-
-const dateFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-
-const formatAuthors = (authors: string[]) => {
-  if (authors.length === 1) return authors[0];
-  if (authors.length === 2) return `${authors[0]} and ${authors[1]}`;
-  return `${authors.slice(0, -1).join(', ')}, and ${authors[authors.length - 1]}`;
-};
 ---
 
 <BaseLayout title={`${post.data.title} - CUNY AI Lab`} description={post.data.description}>
@@ -32,7 +25,7 @@ const formatAuthors = (authors: string[]) => {
       </a>
       <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold font-display text-white tracking-tight leading-tight">{post.data.title}</h1>
       <p class="mt-5 text-sm text-white/70">
-        <time datetime={post.data.pubDate.toISOString()}>{dateFmt.format(post.data.pubDate)}</time>
+        <time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
         <span aria-hidden="true"> · </span>
         <span>By {formatAuthors(post.data.authors)}</span>
       </p>
