@@ -1,6 +1,6 @@
 ---
-title: "Service Notice: CUNY Login Outage"
-description: "Access to the CAIL Sandbox and other CUNY AI Lab tools is currently disrupted by a University-wide CUNY Login outage."
+title: "Service Notice: CUNY Login Outage Resolved"
+description: "The CUNY Login outage has been resolved. Users can again sign in to the CAIL Sandbox and other CUNY AI Lab tools."
 pubDate: 2026-12-13
 authors:
   - "CUNY AI Lab"
@@ -9,10 +9,10 @@ tags:
 draft: false
 ---
 
-CUNY Login, the University's single sign-on service, is currently experiencing an outage. As a result, users may be unable to sign in to the [CAIL Sandbox](https://chat.ailab.gc.cuny.edu/) and other CUNY AI Lab tools.
+The CUNY Login outage has been resolved. As of Sunday evening, December 13, users can again sign in to the [CAIL Sandbox](https://chat.ailab.gc.cuny.edu/) and other CUNY AI Lab tools.
 
-The outage follows maintenance that CUNY Computing and Information Services scheduled for December 12 and 13, with intermittent interruptions expected at all colleges. Service had not been fully restored as of Sunday evening, December 13. For official updates, please consult the [CUNY IT Help announcements page](https://cunyithelp.cuny.edu/sp?id=public_announcements).
+The outage followed maintenance that CUNY Computing and Information Services scheduled for December 12 and 13. During that time, users may have been unable to sign in to Lab tools through CUNY Login, the University's single sign-on service.
 
-CUNY AI Lab accounts and access approvals are not affected, and no action is required. Instructors who plan to use Lab tools in class this week may wish to prepare an alternative activity.
+CUNY AI Lab accounts and access approvals were not affected, and no action is required. If you continue to have difficulty signing in, please contact [ailab@gc.cuny.edu](mailto:ailab@gc.cuny.edu).
 
-We apologize for the inconvenience. Because the CAIL Help Desk also relies on CUNY Login, please direct any questions to [ailab@gc.cuny.edu](mailto:ailab@gc.cuny.edu) until service is restored.
+We apologize for the inconvenience and thank you for your patience.
