@@ -34,7 +34,12 @@
         {
           "id": "class-access",
           "q": "I teach a class. How do my students get access?",
-          "a": "<p>Apply for a class on the <a href=\"/request-access/\">Request Access</a> page. You do not need existing Lab access to apply. Once the class is approved, you receive an invitation link to share with your students. Each student opens the link, signs in with CUNY Login, and their class access is active immediately. Students in a class pilot do not submit individual applications.</p><p>Class access lasts for the approved course dates.</p>"
+          "a": "<p>Apply for a class on the <a href=\"/request-access/?kind=class\">Request Access</a> page. You do not need existing Lab access to apply. See <a href=\"/faq/#class-review\">how the Lab reviews class applications</a> before you start.</p><p>Once the class is approved, you receive an invitation link to share with your students. Each student opens the link, signs in with CUNY Login, and their class access is active immediately. Students in a class pilot do not submit individual applications.</p><p>Class access lasts for the approved course dates.</p>"
+        },
+        {
+          "id": "class-review",
+          "q": "How does the Lab review class applications?",
+          "a": "<p>The Lab has limited capacity to support courses, so we review every class application and may not be able to accommodate every request.</p><ul><li>We consider whether the Lab has the capacity to support your course when you plan to teach it.</li><li>We look for a clear description of a specific learning activity, including the role the model will play, the work students will be assigned, and how you will assess that work.</li><li>We consider how well the activity aligns with the Lab's values. We encourage uses of AI that address specific pedagogical problems, preserve human agency within the learning process, and foster meaningful engagement between instructors and students.</li></ul><p>For an example of an activity we consider aligned with CAIL's values, please refer to <a href=\"/blog/translating-shakespeare/\">this blog post by CAIL Fellow Ellen Siyuan Pan</a>. The Sandbox docs have more <a href=\"/docs/sandbox/use-cases/\">use cases</a> and <a href=\"/docs/sandbox/sample-activities/\">sample activities</a>.</p><p>Instructors are also required to provide first-line technical support for their students. Before you apply, read <a href=\"/faq/#class-support\">what support your class can expect</a>.</p><p><a href=\"/request-access/?kind=class\">Apply for class access</a>.</p>"
         }
       ]
     },

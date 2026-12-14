@@ -7,7 +7,7 @@ Prepare one course activity before inviting students to explore the whole platfo
 
 ## Arrange Course Access<span id="instructor-checkpoint-complete-course-access-first" aria-hidden="true"></span>
 
-Get course approval before setting up the class or inviting students. An individual account does not enroll your course.
+Get course approval before setting up the class or inviting students. An individual account does not enroll your course. Before applying, read [how the Lab reviews class applications](https://ailab.gc.cuny.edu/faq/#class-review).
 
 1. Submit a [course access request](https://ailab.gc.cuny.edu/request-access/?kind=class). Select **A class I'm teaching or organizing**, sign in with **CUNY Login**, and provide the requested details.
 2. After approval, open the course in [My classes](https://tools.ailab.gc.cuny.edu/my-classes), review its enrollment dates, and create or copy the invitation link.

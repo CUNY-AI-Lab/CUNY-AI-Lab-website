@@ -18,7 +18,7 @@ Individual access lets you use resources shared by the Lab. To create configurat
 
 ### Request Course Access
 
-Request course access before inviting students. Once the Lab approves the course, you can check the class group and channel. You can apply without an existing individual Lab account.
+Request course access before inviting students. Once the Lab approves the course, you can check the class group and channel. You can apply without an existing individual Lab account. Before applying, read [how the Lab reviews class applications](https://ailab.gc.cuny.edu/faq/#class-review).
 
 1. Open the [course application](https://ailab.gc.cuny.edu/request-access/?kind=class), sign in with **CUNY Login**, and select **A class I'm teaching or organizing**.
 2. Complete your details, planned use, and **Class details**, including dates and estimated enrollment. Check **I teach or lead this class**, complete the verification, and submit.
