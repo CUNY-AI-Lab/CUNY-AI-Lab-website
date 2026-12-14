@@ -29,7 +29,7 @@
         {
           "id": "how-long",
           "q": "How long does my access last?",
-          "a": "<p>An active account lasts one semester by default. That can be changed: if your project runs longer, email <a href=\"mailto:ailab@gc.cuny.edu\">ailab@gc.cuny.edu</a> to ask for an extension. Class access follows the approved course dates.</p>"
+          "a": "<p>Individual access runs to the end of a term, at 11:59 p.m. New York time on <strong>January 15</strong> or <strong>August 23</strong>. If the Lab approves you less than 60 days before a term ends, your access normally runs to the end of the following term. Your approval email gives your end date.</p><p>About two weeks before your access ends, the Lab emails you a reminder. To keep access for the next term, <a href=\"/request-access/\">apply again</a>.</p><p>Class access follows the approved course dates.</p>"
         },
         {
           "id": "class-access",

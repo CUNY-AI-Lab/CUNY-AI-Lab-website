@@ -160,7 +160,7 @@
     {
       "step": 4,
       "title": "Access",
-      "description_html": "Individual members and class participants use the same tools through the <a href=\"/tools/\" class=\"font-semibold text-vibrant-800 underline underline-offset-2 hover:text-vibrant-950\">Tools page</a>. Class access runs for the approved course dates."
+      "description_html": "Individual members and class participants use the same tools through the <a href=\"/tools/\" class=\"font-semibold text-vibrant-800 underline underline-offset-2 hover:text-vibrant-950\">Tools page</a>. Individual access runs to the end of a term, and class access runs for the approved course dates. See <a href=\"/faq/#how-long\" class=\"font-semibold text-vibrant-800 underline underline-offset-2 hover:text-vibrant-950\">how long access lasts</a>."
     }
   ],
   "questions_text": "Have questions about access or the platform?",
