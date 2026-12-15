@@ -1,9 +1,10 @@
 """Browser contract tests for the blog email sign-up form.
 
-The form ships disabled (`enabled: false` in src/data/blog-subscribe.json), so
-the default build in dist/ must not contain it. The interactive tests run
-against a separate preview build made with CAIL_BLOG_SUBSCRIBE_PREVIEW=1 and
-served at CAIL_TEST_BASE. Turnstile and the subscription endpoints are mocked;
+The form is on (`enabled: true` in src/data/blog-subscribe.json); the default
+build in dist/ must render it exactly when it is enabled, and never load
+Turnstile in the page as built. The interactive tests run against a separate
+preview build made with CAIL_BLOG_SUBSCRIBE_PREVIEW=1 (which forces the form on
+whatever the setting) and served at CAIL_TEST_BASE. Turnstile and the subscription endpoints are mocked;
 nothing leaves the browser.
 
 Run (as CI does):
@@ -107,12 +108,12 @@ def submit(page: Page, address: str = "reader@example.edu") -> None:
     page.get_by_role("button", name="Subscribe", exact=True).click()
 
 
-def test_default_build_ships_no_form() -> None:
-    assert SETTINGS["enabled"] is False, "The form must stay disabled until email go-live"
+def test_default_build_follows_setting() -> None:
+    enabled = SETTINGS["enabled"] is True
     for built in (ROOT / "dist/blog/index.html", ROOT / f"dist{POST_PATH}index.html"):
         html = built.read_text()
-        assert "blog-subscribe" not in html, f"{built} renders the disabled form"
-        assert "challenges.cloudflare.com" not in html, f"{built} loads Turnstile"
+        assert ("blog-subscribe" in html) is enabled, f"{built} does not match enabled={enabled}"
+        assert '<script src="https://challenges.cloudflare.com' not in html, f"{built} loads Turnstile up front"
     # The link pages ship in every build; without an emailed link they only explain themselves.
     for path in ("subscribe/confirm", "subscribe/unsubscribe"):
         html = (ROOT / "dist" / path / "index.html").read_text()
@@ -351,8 +352,8 @@ def test_accessibility(page: Page) -> None:
 
 
 def main() -> None:
-    test_default_build_ships_no_form()
-    print("PASS test_default_build_ships_no_form")
+    test_default_build_follows_setting()
+    print("PASS test_default_build_follows_setting")
     with sync_playwright() as playwright:
         browser = getattr(playwright, os.environ.get("CAIL_TEST_BROWSER", "chromium")).launch()
         try:

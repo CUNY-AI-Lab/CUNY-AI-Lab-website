@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "heading": "Get new posts by email",
   "privacy_note": "Used only to send new posts. Unsubscribe any time.",
   "privacy_summary": "How your address is handled",
