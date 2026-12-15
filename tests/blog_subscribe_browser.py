@@ -91,11 +91,25 @@ def email_field(page: Page):
     return page.get_by_label("Email address", exact=True)
 
 
+def open_button(page: Page):
+    return page.get_by_role("button", name="Subscribe by email", exact=True)
+
+
+def dialog(page: Page):
+    return page.locator("#blog-subscribe-dialog")
+
+
+def open_dialog(page: Page) -> None:
+    expect(dialog(page)).to_be_hidden()
+    open_button(page).click()
+    expect(page.get_by_role("dialog", name=SETTINGS["heading"])).to_be_visible()
+    expect(email_field(page)).to_be_focused()
+    page.wait_for_function("window.testTurnstile !== undefined")
+
+
 def open_form(page: Page, path: str = "/blog/") -> None:
     page.goto(BASE_URL + path, wait_until="domcontentloaded")
-    expect(page.get_by_role("heading", name=SETTINGS["heading"])).to_be_visible()
-    email_field(page).focus()
-    page.wait_for_function("window.testTurnstile !== undefined")
+    open_dialog(page)
 
 
 def solve(page: Page, token: str = "test-turnstile-token") -> None:
@@ -176,8 +190,7 @@ def test_unverified_or_invalid_submissions_do_not_post(page: Page) -> None:
     email_field(page).press("Enter")
     assert page.evaluate("document.querySelector('#blog-subscribe-email').matches(':invalid')")
     page.reload(wait_until="domcontentloaded")
-    email_field(page).focus()
-    page.wait_for_function("window.testTurnstile !== undefined")
+    open_dialog(page)
     email_field(page).fill("reader@example.edu")
     email_field(page).press("Enter")
     expect(status(page)).to_have_text(re.compile("Verification is still running"))
@@ -187,12 +200,9 @@ def test_unverified_or_invalid_submissions_do_not_post(page: Page) -> None:
 def test_keyboard_only_submit(page: Page) -> None:
     payloads = mock_endpoint(page, 202, {"status": "pending"})
     page.goto(BASE_URL + POST_PATH, wait_until="domcontentloaded")
-    for _ in range(200):
-        page.keyboard.press("Tab")
-        if page.evaluate("document.activeElement?.id") == "blog-subscribe-email":
-            break
-    else:
-        raise AssertionError("Tab never reached the email field")
+    tab_to_open_button(page)
+    page.keyboard.press("Enter")
+    assert_equal(page.evaluate("document.activeElement?.id"), "blog-subscribe-email")
     page.wait_for_function("window.testTurnstile !== undefined")
     page.keyboard.type("keyboard@example.edu")
     solve(page)
@@ -203,8 +213,40 @@ def test_keyboard_only_submit(page: Page) -> None:
     assert_equal([payload["email"] for payload in payloads], ["keyboard@example.edu"])
 
 
+def tab_to_open_button(page: Page) -> None:
+    for _ in range(200):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement?.id") == "blog-subscribe-open":
+            return
+    raise AssertionError("Tab never reached the Subscribe by email button")
+
+
+def test_dialog_opens_and_closes(page: Page) -> None:
+    for path in ("/blog/", POST_PATH):
+        page.goto(BASE_URL + path, wait_until="domcontentloaded")
+        expect(open_button(page)).to_have_attribute("aria-haspopup", "dialog")
+        expect(page.get_by_role("link", name="Subscribe via RSS")).to_have_attribute("href", "/rss.xml")
+        # Escape closes it and returns focus to the button that opened it.
+        tab_to_open_button(page)
+        page.keyboard.press("Enter")
+        expect(dialog(page)).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(dialog(page)).to_be_hidden()
+        expect(open_button(page)).to_be_focused()
+        # The close button and a click on the backdrop close it too.
+        open_button(page).click()
+        page.get_by_role("button", name="Close", exact=True).click()
+        expect(dialog(page)).to_be_hidden()
+        open_button(page).click()
+        expect(dialog(page)).to_be_visible()
+        page.mouse.click(5, 5)
+        expect(dialog(page)).to_be_hidden()
+
+
 def test_privacy_details_by_keyboard(page: Page) -> None:
     page.goto(BASE_URL + POST_PATH, wait_until="domcontentloaded")
+    tab_to_open_button(page)
+    page.keyboard.press("Enter")
     details = page.locator("#blog-subscribe-privacy-details")
     summary = details.locator("summary")
     expect(summary).to_have_text(SETTINGS["privacy_summary"])
@@ -365,6 +407,7 @@ def main() -> None:
                 test_network_failure,
                 test_unverified_or_invalid_submissions_do_not_post,
                 test_keyboard_only_submit,
+                test_dialog_opens_and_closes,
                 test_privacy_details_by_keyboard,
                 test_accessibility,
                 test_link_pages_do_nothing_until_asked,
