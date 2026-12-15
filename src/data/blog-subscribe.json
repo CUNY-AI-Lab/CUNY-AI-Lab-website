@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "heading": "Get new posts by email",
+  "privacy_note": "Used only to send new posts. Unsubscribe any time.",
+  "subscribe_url": "https://cail-blog-subscribe.ailab-452.workers.dev/api/subscribe",
+  "turnstile_site_key": "0x4AAAAAAEOj271NcseuTrir",
+  "turnstile_action": "blog_subscribe"
+}

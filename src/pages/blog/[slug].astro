@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
+import BlogSubscribe from '../../components/BlogSubscribe.astro';
 import { render, type CollectionEntry } from 'astro:content';
 import { formatAuthors, formatPostDate, getPublishedPosts } from '../../lib/blog';
 
@@ -49,6 +50,8 @@ const base = import.meta.env.BASE_URL;
           </ul>
         </div>
       )}
+
+      <BlogSubscribe class="mt-12" />
     </div>
   </section>
 

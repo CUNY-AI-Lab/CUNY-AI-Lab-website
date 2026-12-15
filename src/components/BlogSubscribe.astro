@@ -1,0 +1,19 @@
+---
+// Email sign-up for new blog posts. Renders nothing, and ships no script,
+// while `enabled` is false in src/data/blog-subscribe.json. Browser tests set
+// CAIL_BLOG_SUBSCRIBE_PREVIEW=1 for a separate build to exercise the form.
+import fs from 'node:fs';
+import path from 'node:path';
+import BlogSubscribeForm from './BlogSubscribeForm.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const jsonPath = path.join(process.cwd(), 'src/data/blog-subscribe.json');
+const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+const enabled = data.enabled === true || process.env.CAIL_BLOG_SUBSCRIBE_PREVIEW === '1';
+---
+
+{enabled && <BlogSubscribeForm data={data} class={className} />}

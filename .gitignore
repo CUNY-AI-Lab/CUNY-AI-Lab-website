@@ -39,3 +39,6 @@ hover-test.png
 
 # Local editorial reviews and receipts
 /reviews/
+
+# Preview build with the blog sign-up form enabled (browser tests only).
+dist-subscribe/

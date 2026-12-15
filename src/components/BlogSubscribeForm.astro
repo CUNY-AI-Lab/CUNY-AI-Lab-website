@@ -1,0 +1,170 @@
+---
+interface Props {
+  data: {
+    heading: string;
+    privacy_note: string;
+    subscribe_url: string;
+    turnstile_site_key: string;
+    turnstile_action: string;
+  };
+  class?: string;
+}
+const { data, class: className } = Astro.props;
+---
+
+<section class:list={["rounded-2xl border border-gray-200 bg-neutral-cream p-6", className]} aria-labelledby="blog-subscribe-heading">
+  <h2 id="blog-subscribe-heading" class="text-xl font-bold font-display text-neutral-stone">{data.heading}</h2>
+  <form
+    id="blog-subscribe-form"
+    class="mt-4"
+    data-subscribe-url={data.subscribe_url}
+    data-sitekey={data.turnstile_site_key}
+    data-action={data.turnstile_action}
+  >
+    <label for="blog-subscribe-email" class="block text-sm font-semibold text-neutral-stone">Email address</label>
+    <div class="mt-2 flex flex-col gap-3 sm:flex-row">
+      <input
+        id="blog-subscribe-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="254"
+        aria-describedby="blog-subscribe-privacy"
+        class="w-full rounded-full border border-gray-400 bg-white px-4 py-2.5 text-base text-neutral-stone focus:border-vibrant-600 focus:outline-none focus:ring-2 focus:ring-vibrant-600"
+      />
+      <button
+        type="submit"
+        id="blog-subscribe-submit"
+        class="shrink-0 rounded-full bg-vibrant-700 px-6 py-2.5 font-semibold text-white hover:bg-vibrant-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-vibrant-700"
+      >
+        Subscribe
+      </button>
+    </div>
+    <p id="blog-subscribe-privacy" class="mt-2 text-sm text-gray-700">{data.privacy_note}</p>
+    <div id="blog-subscribe-verification" class="mt-3"></div>
+  </form>
+  <p id="blog-subscribe-status" class="mt-3 text-sm font-medium text-neutral-stone empty:hidden" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+  import * as z from 'zod/mini';
+
+  type TurnstileWindow = Window & {
+    turnstile?: {
+      render: (container: HTMLElement, options: {
+        sitekey: string;
+        action: string;
+        appearance: 'interaction-only';
+        theme: 'light';
+        size: 'flexible';
+        callback: (token: string) => void;
+        'expired-callback': () => void;
+        'error-callback': () => void;
+        'timeout-callback': () => void;
+      }) => string;
+      reset: (container: HTMLElement) => void;
+    };
+  };
+
+  const subscribeOutcomeSchema = z.object({
+    status: z.optional(z.string()),
+    error: z.optional(z.object({ code: z.optional(z.string()) })),
+  });
+
+  const form = document.querySelector<HTMLFormElement>('#blog-subscribe-form');
+  const email = document.querySelector<HTMLInputElement>('#blog-subscribe-email');
+  const submit = document.querySelector<HTMLButtonElement>('#blog-subscribe-submit');
+  const verification = document.querySelector<HTMLElement>('#blog-subscribe-verification');
+  const status = document.querySelector<HTMLElement>('#blog-subscribe-status');
+  let token = '';
+  let verificationRequested = false;
+  let submitting = false;
+
+  function announce(message: string) {
+    if (status) status.textContent = message;
+  }
+
+  function clearToken() {
+    token = '';
+    // SAFETY: the external script installs this API; it is absent until it loads.
+    const api = (window as TurnstileWindow).turnstile;
+    if (api && verification) api.reset(verification);
+  }
+
+  // Verification loads only when someone starts to use the form, so reading the
+  // blog never contacts Cloudflare's challenge service.
+  function loadVerification() {
+    if (verificationRequested || !verification || !form) return;
+    verificationRequested = true;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.addEventListener('error', () => {
+      script.remove();
+      verificationRequested = false;
+      announce('Verification could not load. Check your connection or browser blocking settings, then try again.');
+    });
+    script.addEventListener('load', () => {
+      // SAFETY: the loaded Cloudflare script provides the documented Turnstile API.
+      const api = (window as TurnstileWindow).turnstile;
+      if (!api) return;
+      api.render(verification, {
+        sitekey: form.dataset.sitekey ?? '',
+        action: form.dataset.action ?? '',
+        appearance: 'interaction-only',
+        theme: 'light',
+        size: 'flexible',
+        callback: (value) => { token = value; },
+        'expired-callback': () => { token = ''; },
+        'error-callback': () => { token = ''; },
+        'timeout-callback': () => { token = ''; },
+      });
+    });
+    document.head.append(script);
+  }
+
+  function messageFor(httpStatus: number, code: string | undefined): string {
+    if (httpStatus === 202) return 'Almost done. Check your inbox for an email to confirm your subscription.';
+    if (httpStatus === 400) return 'Enter a valid email address and try again.';
+    if (httpStatus === 403 && code === 'turnstile_failed') return 'The verification expired or could not be confirmed. Try again.';
+    if (httpStatus === 429) return 'Too many sign-up attempts today. Try again tomorrow.';
+    return 'The subscription service is temporarily unavailable. Try again shortly.';
+  }
+
+  async function send(address: string) {
+    submitting = true;
+    if (submit) submit.disabled = true;
+    announce('Subscribing…');
+    try {
+      const response = await fetch(form?.dataset.subscribeUrl ?? '', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: address, turnstileToken: token }),
+      });
+      const outcome = subscribeOutcomeSchema.safeParse(await response.json().catch(() => null));
+      announce(messageFor(response.status, outcome.success ? outcome.data.error?.code : undefined));
+      if (response.status === 202) form?.reset();
+    } catch {
+      announce('The subscription service could not be reached. Check your connection and try again.');
+    } finally {
+      // A token is single-use: every attempt needs a fresh one.
+      clearToken();
+      submitting = false;
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  form?.addEventListener('focusin', loadVerification);
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (submitting || !email) return;
+    if (!form.reportValidity()) return;
+    loadVerification();
+    if (token.length === 0) {
+      announce('Verification is still running. Wait a moment, then select Subscribe again.');
+      return;
+    }
+    void send(email.value.trim());
+  });
+</script>

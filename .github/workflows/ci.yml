@@ -91,6 +91,17 @@ jobs:
           uv run --with playwright python tests/accessibility_browser.py
           uv run --with playwright python tests/docs_browser.py
 
+      - name: Run blog sign-up browser tests
+        run: |
+          # The form ships disabled, so these tests use a separate preview build.
+          CAIL_BLOG_SUBSCRIBE_PREVIEW=1 bun run build --outDir dist-subscribe
+          python3 -m http.server 4322 --bind 127.0.0.1 --directory dist-subscribe > /dev/null 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4322/blog/ > /dev/null; then break; fi
+            sleep 1
+          done
+          CAIL_TEST_BASE=http://127.0.0.1:4322 uv run --with playwright python tests/blog_subscribe_browser.py
+
   website:
     name: Website CI
     if: always()

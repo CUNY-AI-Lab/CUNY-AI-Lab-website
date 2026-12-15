@@ -57,7 +57,7 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 ```
 - Some pages (tools, guides) have content inline in the `.astro` file rather than in JSON — edit the page directly.
 - `src/content/blog/*.md` — Blog posts (Astro content collection). Filename = slug. Rendered by `src/pages/blog/[slug].astro`, listed by `src/pages/blog/index.astro`.
-- `src/content/config.ts` — Collection schemas. The `pages` collection is passthrough (flexible frontmatter); the `blog` collection is strict-typed: requires `title`, `description`, `pubDate`, `authors` (string array); optional `tags`, `draft`.
+- `src/content.config.ts` — Collection schemas. The `pages` collection is passthrough (flexible frontmatter); the `blog` collection is strict-typed: requires `title`, `description`, `pubDate`, `authors` (string array); optional `tags`, `draft`, and `newsletter` (default `true`).
 
 **Key Files:**
 - `src/layouts/BaseLayout.astro` - Main layout wrapper (Header, Footer, fonts, favicon)
@@ -81,6 +81,8 @@ The Tailwind content glob includes `.json` files: `'./src/**/*.{astro,html,js,js
 - Both `index.astro` and `[slug].astro` filter `!data.draft`, and `rss.xml` excludes drafts — so a `draft: true` post is hidden from the index, its own URL, and the feed. To preview locally, temporarily set `draft: false`.
 - The home page's "From the blog" section shows the three newest published posts, so a new post appears there without another edit. Its heading and link text are in `src/data/homepage.json`; `src/lib/blog.ts` holds the post query and the date and author formatting shared by every blog listing.
 - Tags are clickable: `src/pages/blog/tags/[tag].astro` builds one archive per unique tag from non-draft posts. Keep tags URL-safe kebab-case because the tag value is used as the route parameter.
+- `src/pages/blog/feed.json.js` builds `/blog/feed.json`, a JSON Feed 1.1 of published posts beside `/rss.xml`. Each item carries `_cail.newsletter` from the post's `newsletter` frontmatter. The blog email service (`cail-blog-subscribe` Worker) polls this feed and mails new posts to subscribers, so keep item `id`s stable (they are the post URLs) and set `newsletter: false` on a post that should not be emailed. Renaming a published post's slug changes its id, so the service sees it as new. Back-dating a post more than 14 days also keeps it out of email.
+- `src/components/BlogSubscribe.astro` is the email sign-up form on the blog index (above the post list) and after each post's tags. Its settings are in `src/data/blog-subscribe.json`. While `enabled` is `false` it renders nothing and ships no script; outbound email is not live, so keep it `false` until the owner approves go-live. The form loads Turnstile only when someone focuses it, sends `{email, turnstileToken}` with the `blog_subscribe` action, and announces results in a `role="status"` region. `tests/blog_subscribe_browser.py` checks it against a separate preview build: `CAIL_BLOG_SUBSCRIBE_PREVIEW=1 bun run build --outDir dist-subscribe`, served at `CAIL_TEST_BASE` (CI uses `python3 -m http.server 4322`). Never set that variable for a production build.
 - `[slug].astro` gives post images (`.post-content figure img`) a click-to-enlarge lightbox via a native `<dialog>` (Esc/backdrop/button to close). Images are already clickable — don't reinvent it. Top-of-post media uses `<figure>`/`<figcaption>`.
 
 **Color System (tailwind.config.mjs):**

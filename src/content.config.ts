@@ -37,6 +37,8 @@ const blog = defineCollection({
     authors: z.array(z.string()),
     tags: z.array(z.string()).optional(),
     draft: z.boolean().optional().default(false),
+    // Set false to keep a post out of the email newsletter (emitted in feed.json).
+    newsletter: z.boolean().default(true),
   }),
 });
 

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
+import BlogSubscribe from '../../components/BlogSubscribe.astro';
 import { formatAuthors, formatPostDate, getPublishedPosts } from '../../lib/blog';
 
 const base = import.meta.env.BASE_URL;
@@ -22,6 +23,7 @@ const posts = await getPublishedPosts();
 
   <section class="py-16 bg-white">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <BlogSubscribe class="mb-12" />
       {posts.length === 0 ? (
         <p class="text-gray-600">No posts yet. Check back soon.</p>
       ) : (
