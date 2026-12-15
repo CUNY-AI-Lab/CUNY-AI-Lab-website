@@ -13,7 +13,8 @@ export default defineConfig({
   // rendered Markdown when a link transformation changes but the source does not.
   cacheDir: './.astro/cache',
   // The arcade shortcut and legacy guide URLs forward visitors to their canonical locations.
-  integrations: [sitemap({ filter: (page) => !/^\/(?:games\/?$|(?:sandbox|stem-splitter|systems-mapping)-docs\/)/.test(new URL(page).pathname) })],
+  // The /subscribe/ pages only serve emailed links and are noindex.
+  integrations: [sitemap({ filter: (page) => !/^\/(?:games\/?$|(?:sandbox|stem-splitter|systems-mapping)-docs\/|subscribe\/)/.test(new URL(page).pathname) })],
   markdown: { processor: satteri({ hastPlugins: [sandboxDocsLinks] }) },
   // Fonts are downloaded at build time and served same-origin from /_astro/fonts/
   // with preload links, so the first paint already has them (no fallback flash).

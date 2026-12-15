@@ -1,6 +1,8 @@
 """Check what search engines see across the whole built site.
 
 Every indexable page must declare itself canonical and appear in the sitemap.
+The /subscribe/ link pages must be noindex, out of the sitemap and free of
+analytics.
 Internal links must name the final address (with its trailing slash), so that
 crawlers do not record redirects. Moved pages must have permanent redirects on
 both hosts: public/_redirects (Cloudflare) and amplify-redirects.json (Amplify).
@@ -59,6 +61,15 @@ def main():
         assert SITE + path in sitemap, f"{path}: missing from sitemap"
     for url in sitemap:
         assert urlsplit(url).path in indexable, f"Sitemap lists {url}, which is not an indexable page"
+
+    # Emailed blog-subscription links open these pages with a token in the
+    # fragment: they must exist, stay out of search and load no analytics.
+    for path in ("/subscribe/confirm/", "/subscribe/unsubscribe/"):
+        assert path in pages, f"{path} is not built"
+        assert pages[path].noindex, f"{path} must be noindex"
+        assert SITE + path not in sitemap, f"{path} must stay out of the sitemap"
+        html = (DIST / path.strip("/") / "index.html").read_text()
+        assert "googletagmanager" not in html, f"{path} must not load analytics"
 
     for path, page in pages.items():
         for link in page.links:

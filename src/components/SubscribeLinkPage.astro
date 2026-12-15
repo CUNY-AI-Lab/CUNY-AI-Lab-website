@@ -1,0 +1,139 @@
+---
+// The pages emailed blog-subscription links open: /subscribe/confirm/ and
+// /subscribe/unsubscribe/. The link carries the subscriber id and token in
+// the URL fragment (#id=…&token=…), which the browser never sends to this
+// site's server or in a Referer header. Nothing happens on load, so link
+// scanners cannot act on a link; the button POSTs {id, token} to the
+// cail-blog-subscribe Worker. These pages are noindex, stay out of the
+// sitemap and load no analytics. They render whether or not the sign-up form
+// is enabled: without a link from an email they only explain themselves.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  action: 'confirm' | 'unsubscribe';
+}
+const { action } = Astro.props;
+
+const jsonPath = path.join(process.cwd(), 'src/data/blog-subscribe.json');
+const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+const copy = {
+  confirm: {
+    title: 'Confirm your subscription',
+    intro: 'Select the button to start getting new CUNY AI Lab blog posts by email.',
+    button: 'Confirm subscription',
+    endpoint: data.confirm_url,
+  },
+  unsubscribe: {
+    title: 'Unsubscribe from blog emails',
+    intro: 'Select the button to stop getting CUNY AI Lab blog posts by email. Your address will be deleted from the list.',
+    button: 'Unsubscribe',
+    endpoint: data.unsubscribe_url,
+  },
+}[action];
+const contact = data.privacy_contact;
+---
+
+<BaseLayout title={`${copy.title} - CUNY AI Lab`} noindex analytics={false}>
+  <PageHero containerClass="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h1 class="text-4xl md:text-5xl font-bold font-display text-white tracking-tight">{copy.title}</h1>
+  </PageHero>
+  <section class="py-16 bg-white">
+    <div
+      id="subscribe-link"
+      class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-lg text-neutral-stone"
+      data-action={action}
+      data-endpoint={copy.endpoint}
+    >
+      <div id="subscribe-link-ready" hidden>
+        <p>{copy.intro}</p>
+        <button
+          type="button"
+          id="subscribe-link-button"
+          class="mt-6 rounded-full bg-vibrant-700 px-6 py-2.5 font-semibold text-white hover:bg-vibrant-800 disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-vibrant-700"
+        >
+          {copy.button}
+        </button>
+      </div>
+      <p id="subscribe-link-missing">
+        This page needs the full link from your email. Open the link in the email again, or write to
+        <a class="text-vibrant-700 underline hover:text-vibrant-800" href={`mailto:${contact}`}>{contact}</a>.
+      </p>
+      <p id="subscribe-link-status" class="mt-6 font-medium empty:hidden" role="status" aria-live="polite" tabindex="-1"></p>
+      <p class="mt-10"><a class="text-vibrant-700 underline hover:text-vibrant-800" href="/blog/">Back to the CUNY AI Lab blog</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import * as z from 'zod/mini';
+
+  // The Worker's id and token shapes (cail-blog-subscribe src/links.ts).
+  const linkSchema = z.object({
+    id: z.string().check(z.regex(/^[A-Za-z0-9-]{1,64}$/)),
+    token: z.string().check(z.regex(/^[A-Za-z0-9_-]{1,128}$/)),
+  });
+  const outcomeSchema = z.object({
+    status: z.optional(z.string()),
+    error: z.optional(z.object({ code: z.optional(z.string()) })),
+  });
+
+  const root = document.querySelector<HTMLElement>('#subscribe-link');
+  const ready = document.querySelector<HTMLElement>('#subscribe-link-ready');
+  const missing = document.querySelector<HTMLElement>('#subscribe-link-missing');
+  const button = document.querySelector<HTMLButtonElement>('#subscribe-link-button');
+  const status = document.querySelector<HTMLElement>('#subscribe-link-status');
+  const contact = 'ailab@gc.cuny.edu';
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const link = linkSchema.safeParse({ id: fragment.get('id'), token: fragment.get('token') });
+
+  function announce(message: string) {
+    if (status) status.textContent = message;
+  }
+
+  function messageFor(action: string, httpStatus: number, code: string | undefined): string {
+    if (action === 'confirm' && httpStatus === 200)
+      return 'You are subscribed. New CUNY AI Lab blog posts will arrive by email, and every email has an unsubscribe link.';
+    if (action === 'unsubscribe' && httpStatus === 200)
+      return 'You are unsubscribed. This address will get no more CUNY AI Lab blog emails, and it has been deleted from the list.';
+    if (httpStatus === 404 && code === 'invalid_link')
+      return 'This link is no longer valid. Confirmation links work once, for 48 hours. If you already confirmed, you are subscribed; otherwise, sign up again on the blog.';
+    return `The subscription service is unavailable. Try again shortly, or write to ${contact}.`;
+  }
+
+  async function submit(id: string, token: string) {
+    const action = root?.dataset.action ?? '';
+    if (button) button.disabled = true;
+    announce(action === 'confirm' ? 'Confirming…' : 'Unsubscribing…');
+    let finished = false;
+    try {
+      const response = await fetch(root?.dataset.endpoint ?? '', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id, token }),
+      });
+      const outcome = outcomeSchema.safeParse(await response.json().catch(() => null));
+      announce(messageFor(action, response.status, outcome.success ? outcome.data.error?.code : undefined));
+      // Success and a dead link are final; only a service failure is worth retrying.
+      finished = response.status === 200 || response.status === 404;
+    } catch {
+      announce(`The subscription service could not be reached. Check your connection and try again, or write to ${contact}.`);
+    } finally {
+      if (button) button.disabled = false;
+    }
+    if (finished && ready) {
+      ready.hidden = true;
+      status?.focus();
+    }
+  }
+
+  if (link.success && ready && missing && button) {
+    ready.hidden = false;
+    missing.hidden = true;
+    button.addEventListener('click', () => {
+      if (!button.disabled) void submit(link.data.id, link.data.token);
+    });
+  }
+</script>

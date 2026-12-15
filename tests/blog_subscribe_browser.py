@@ -3,8 +3,17 @@
 The form ships disabled (`enabled: false` in src/data/blog-subscribe.json), so
 the default build in dist/ must not contain it. The interactive tests run
 against a separate preview build made with CAIL_BLOG_SUBSCRIBE_PREVIEW=1 and
-served at CAIL_TEST_BASE. Turnstile and the subscription endpoint are mocked;
+served at CAIL_TEST_BASE. Turnstile and the subscription endpoints are mocked;
 nothing leaves the browser.
+
+Run (as CI does):
+    bun run build
+    CAIL_BLOG_SUBSCRIBE_PREVIEW=1 bun run build --outDir dist-subscribe
+    python3 -m http.server 4322 --bind 127.0.0.1 --directory dist-subscribe &
+    CAIL_TEST_BASE=http://127.0.0.1:4322 uv run --with playwright python tests/blog_subscribe_browser.py
+
+The /subscribe/confirm/ and /subscribe/unsubscribe/ pages, which emailed links
+open with the id and token in the fragment, are in both builds.
 """
 
 from __future__ import annotations
@@ -54,7 +63,7 @@ def mock_turnstile(page: Page) -> None:
     )
 
 
-def mock_endpoint(page: Page, status: int, body: dict[str, Any] | None) -> list[dict[str, Any]]:
+def mock_endpoint(page: Page, status: int, body: dict[str, Any] | None, url: str = SUBSCRIBE_URL) -> list[dict[str, Any]]:
     """Answer the endpoint; a None body aborts the request like a network failure."""
     payloads: list[dict[str, Any]] = []
 
@@ -69,7 +78,7 @@ def mock_endpoint(page: Page, status: int, body: dict[str, Any] | None) -> list[
             return
         route.fulfill(status=status, headers=cors_headers(), content_type="application/json", body=json.dumps(body))
 
-    page.route(SUBSCRIBE_URL, respond)
+    page.route(url, respond)
     return payloads
 
 
@@ -104,6 +113,11 @@ def test_default_build_ships_no_form() -> None:
         html = built.read_text()
         assert "blog-subscribe" not in html, f"{built} renders the disabled form"
         assert "challenges.cloudflare.com" not in html, f"{built} loads Turnstile"
+    # The link pages ship in every build; without an emailed link they only explain themselves.
+    for path in ("subscribe/confirm", "subscribe/unsubscribe"):
+        html = (ROOT / "dist" / path / "index.html").read_text()
+        assert 'name="robots" content="noindex"' in html, f"{path} must be noindex"
+        assert "googletagmanager" not in html, f"{path} must not load analytics"
 
 
 def test_reading_does_not_load_turnstile(page: Page) -> None:
@@ -188,6 +202,141 @@ def test_keyboard_only_submit(page: Page) -> None:
     assert_equal([payload["email"] for payload in payloads], ["keyboard@example.edu"])
 
 
+def test_privacy_details_by_keyboard(page: Page) -> None:
+    page.goto(BASE_URL + POST_PATH, wait_until="domcontentloaded")
+    details = page.locator("#blog-subscribe-privacy-details")
+    summary = details.locator("summary")
+    expect(summary).to_have_text(SETTINGS["privacy_summary"])
+    expect(details.locator("li").first).to_be_hidden()
+    for _ in range(200):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement?.tagName") == "SUMMARY":
+            break
+    else:
+        raise AssertionError("Tab never reached the privacy disclosure")
+    page.keyboard.press("Enter")
+    expect(details).to_have_attribute("open", "")
+    items = details.locator("li")
+    assert_equal(items.all_inner_texts(), [*SETTINGS["privacy_details"], f"Questions: {SETTINGS['privacy_contact']}"])
+    expect(details.get_by_role("link", name=SETTINGS["privacy_contact"])).to_have_attribute(
+        "href", f"mailto:{SETTINGS['privacy_contact']}")
+    page.keyboard.press("Tab")
+    assert_equal(page.evaluate("document.activeElement?.getAttribute('href')"), f"mailto:{SETTINGS['privacy_contact']}")
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Space")
+    expect(details).not_to_have_attribute("open", "")
+    check_accessibility(page, "post page with the privacy disclosure")
+
+
+LINK_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"
+LINK_TOKEN = "Ab3_-" + "x" * 38
+LINK_PAGES = {
+    "confirm": ("/subscribe/confirm/", SETTINGS["confirm_url"], "Confirm subscription"),
+    "unsubscribe": ("/subscribe/unsubscribe/", SETTINGS["unsubscribe_url"], "Unsubscribe"),
+}
+
+
+def open_link(page: Page, action: str, fragment: str | None = None) -> None:
+    path = LINK_PAGES[action][0]
+    suffix = f"#id={LINK_ID}&token={LINK_TOKEN}" if fragment is None else fragment
+    page.goto(BASE_URL + path + suffix, wait_until="domcontentloaded")
+
+
+def link_button(page: Page, action: str):
+    return page.get_by_role("button", name=LINK_PAGES[action][2], exact=True)
+
+
+def link_status(page: Page):
+    return page.locator("#subscribe-link-status")
+
+
+def test_link_pages_do_nothing_until_asked(page: Page) -> None:
+    requests: list[str] = []
+    page.on("request", lambda request: requests.append(request.url))
+    for action, (path, url, _) in LINK_PAGES.items():
+        payloads = mock_endpoint(page, 200, {"status": "x"}, url)
+        open_link(page, action)
+        page.wait_for_load_state("networkidle")
+        expect(link_button(page, action)).to_be_visible()
+        expect(page.locator("#subscribe-link-missing")).to_be_hidden()
+        assert_equal(payloads, [])
+        assert page.locator('meta[name="robots"][content="noindex"]').count() == 1, f"{path} is indexable"
+    assert not [url for url in requests if "googletagmanager" in url or "workers.dev" in url], requests
+
+
+def test_link_pages_succeed(page: Page) -> None:
+    messages = {"confirm": "You are subscribed", "unsubscribe": "You are unsubscribed"}
+    for action, (_, url, _) in LINK_PAGES.items():
+        payloads = mock_endpoint(page, 200, {"status": "confirmed" if action == "confirm" else "unsubscribed"}, url)
+        open_link(page, action)
+        expect(link_status(page)).to_have_attribute("role", "status")
+        link_button(page, action).click()
+        expect(link_status(page)).to_have_text(re.compile(messages[action]))
+        assert_equal(payloads, [{"id": LINK_ID, "token": LINK_TOKEN}])
+        expect(link_button(page, action)).to_be_hidden()
+        assert_equal(page.evaluate("document.activeElement?.id"), "subscribe-link-status")
+        check_accessibility(page, f"{action} page after success")
+
+
+def test_link_pages_invalid_link(page: Page) -> None:
+    mock_endpoint(page, 404, {"error": {"code": "invalid_link"}}, SETTINGS["confirm_url"])
+    open_link(page, "confirm")
+    link_button(page, "confirm").click()
+    expect(link_status(page)).to_have_text(re.compile("no longer valid"))
+    expect(link_button(page, "confirm")).to_be_hidden()
+
+
+def test_link_pages_network_failure_can_retry(page: Page) -> None:
+    payloads = mock_endpoint(page, 0, None, SETTINGS["unsubscribe_url"])
+    open_link(page, "unsubscribe")
+    link_button(page, "unsubscribe").click()
+    expect(link_status(page)).to_have_text(re.compile("could not be reached"))
+    expect(link_button(page, "unsubscribe")).to_be_enabled()
+    page.unroute(SETTINGS["unsubscribe_url"])
+    retried = mock_endpoint(page, 200, {"status": "unsubscribed"}, SETTINGS["unsubscribe_url"])
+    link_button(page, "unsubscribe").click()
+    expect(link_status(page)).to_have_text(re.compile("You are unsubscribed"))
+    assert_equal(len(payloads) + len(retried), 2)
+
+
+def test_link_pages_missing_or_malformed_fragment(page: Page) -> None:
+    for fragment in ("", "#id=abc", f"#id={LINK_ID}&token=has%20space", "#token=only"):
+        payloads = mock_endpoint(page, 200, {"status": "confirmed"}, SETTINGS["confirm_url"])
+        open_link(page, "confirm", fragment)
+        expect(page.locator("#subscribe-link-missing")).to_be_visible()
+        expect(page.locator("#subscribe-link-missing").get_by_role("link", name=SETTINGS["privacy_contact"])).to_be_visible()
+        expect(link_button(page, "confirm")).to_be_hidden()
+        assert_equal(payloads, [])
+    check_accessibility(page, "confirm page without a link")
+
+
+def test_link_pages_by_keyboard(page: Page) -> None:
+    payloads = mock_endpoint(page, 200, {"status": "confirmed"}, SETTINGS["confirm_url"])
+    open_link(page, "confirm")
+    for _ in range(200):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement?.id") == "subscribe-link-button":
+            break
+    else:
+        raise AssertionError("Tab never reached the confirm button")
+    page.keyboard.press("Enter")
+    expect(link_status(page)).to_have_text(re.compile("You are subscribed"))
+    assert_equal(len(payloads), 1)
+
+
+def test_link_pages_accessibility(page: Page) -> None:
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 1000})
+        for action, (path, url, _) in LINK_PAGES.items():
+            mock_endpoint(page, 503, {"error": {"code": "unavailable"}}, url)
+            open_link(page, action)
+            check_accessibility(page, f"{width}px {path}")
+            link_button(page, action).click()
+            expect(link_status(page)).to_have_text(re.compile("unavailable"))
+            check_accessibility(page, f"{width}px {path} after a failure")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"{path} overflows at {width}px"
+
+
 def test_accessibility(page: Page) -> None:
     mock_endpoint(page, 429, {"error": {"code": "rate_limited"}})
     for width in (1440, 390):
@@ -215,7 +364,15 @@ def main() -> None:
                 test_network_failure,
                 test_unverified_or_invalid_submissions_do_not_post,
                 test_keyboard_only_submit,
+                test_privacy_details_by_keyboard,
                 test_accessibility,
+                test_link_pages_do_nothing_until_asked,
+                test_link_pages_succeed,
+                test_link_pages_invalid_link,
+                test_link_pages_network_failure_can_retry,
+                test_link_pages_missing_or_malformed_fragment,
+                test_link_pages_by_keyboard,
+                test_link_pages_accessibility,
             ):
                 context = browser.new_context(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce")
                 context.route("https://www.googletagmanager.com/**", lambda route: route.abort())

@@ -3,6 +3,9 @@ interface Props {
   data: {
     heading: string;
     privacy_note: string;
+    privacy_summary: string;
+    privacy_details: string[];
+    privacy_contact: string;
     subscribe_url: string;
     turnstile_site_key: string;
     turnstile_action: string;
@@ -42,6 +45,13 @@ const { data, class: className } = Astro.props;
       </button>
     </div>
     <p id="blog-subscribe-privacy" class="mt-2 text-sm text-gray-700">{data.privacy_note}</p>
+    <details id="blog-subscribe-privacy-details" class="mt-2 text-sm text-gray-700">
+      <summary class="cursor-pointer font-semibold text-vibrant-700 underline underline-offset-2 hover:text-vibrant-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-vibrant-700 focus-visible:ring-offset-2 rounded">{data.privacy_summary}</summary>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        {data.privacy_details.map((detail) => <li>{detail}</li>)}
+        <li>Questions: <a class="text-vibrant-700 underline hover:text-vibrant-800" href={`mailto:${data.privacy_contact}`}>{data.privacy_contact}</a></li>
+      </ul>
+    </details>
     <div id="blog-subscribe-verification" class="mt-3"></div>
   </form>
   <p id="blog-subscribe-status" class="mt-3 text-sm font-medium text-neutral-stone empty:hidden" role="status" aria-live="polite"></p>

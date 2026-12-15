@@ -8,12 +8,18 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Keep the page out of search results (it must also stay out of the sitemap). */
+  noindex?: boolean;
+  /** Pages whose address carries a secret (the /subscribe/ link pages) load no analytics. */
+  analytics?: boolean;
 }
 
 const {
   title = 'CUNY AI Lab',
   description = 'CUNY-built AI infrastructure for teaching, learning, and research in public higher education, developed at the CUNY Graduate Center.',
-  image = '/images/social-card.png'
+  image = '/images/social-card.png',
+  noindex = false,
+  analytics = true,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -32,6 +38,7 @@ imageURL.searchParams.set('v', '2');
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalURL} />
     <link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" />
     <link rel="alternate" type="application/rss+xml" title="CUNY AI Lab Blog" href="/rss.xml" />
@@ -60,13 +67,15 @@ imageURL.searchParams.set('v', '2');
     <Font cssVariable="--font-outfit" preload />
 
     <!-- Google Analytics -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-PVJV5C0CR8"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-PVJV5C0CR8');
-    </script>
+    {analytics && <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-PVJV5C0CR8"></script>}
+    {analytics && (
+      <script is:inline>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-PVJV5C0CR8');
+      </script>
+    )}
   </head>
   <body class="flex flex-col min-h-screen bg-neutral-cream font-sans text-neutral-stone selection:bg-vibrant-200 selection:text-vibrant-900">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-vibrant-600 focus:text-white focus:rounded-lg focus:font-medium focus:shadow-lg">Skip to main content</a>

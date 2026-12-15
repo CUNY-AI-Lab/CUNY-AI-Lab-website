@@ -2,7 +2,22 @@
   "enabled": false,
   "heading": "Get new posts by email",
   "privacy_note": "Used only to send new posts. Unsubscribe any time.",
+  "privacy_summary": "How your address is handled",
+  "privacy_details": [
+    "We store your email address and the times you signed up and confirmed. We do not store your name, IP address or browser details.",
+    "Your address is used only to send the confirmation email and an email for each new blog post.",
+    "If you do not confirm, your address is deleted about a week after your last sign-up request.",
+    "Unsubscribing deletes your address from the list at once.",
+    "If an email to you bounces permanently or is reported as spam, your address is deleted, and a keyed hash of it is kept so that it is not mailed again. Repeated temporary bounces also delete it. Each bounce or spam report is recorded against a keyed hash of the address and deleted after 90 days.",
+    "To limit repeated sign-ups, a keyed hash of your address is kept for up to three days.",
+    "Deleted data stays in the database's automatic recovery history for up to 30 days.",
+    "The service runs on Cloudflare (the sign-up check and the database) and sends email through Amazon SES.",
+    "The emails contain no tracking pixels and no link tracking."
+  ],
+  "privacy_contact": "ailab@gc.cuny.edu",
   "subscribe_url": "https://cail-blog-subscribe.ailab-452.workers.dev/api/subscribe",
+  "confirm_url": "https://cail-blog-subscribe.ailab-452.workers.dev/api/confirm",
+  "unsubscribe_url": "https://cail-blog-subscribe.ailab-452.workers.dev/api/unsubscribe",
   "turnstile_site_key": "0x4AAAAAAEOj271NcseuTrir",
   "turnstile_action": "blog_subscribe"
 }
