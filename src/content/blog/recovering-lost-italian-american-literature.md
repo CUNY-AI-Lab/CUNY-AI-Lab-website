@@ -58,7 +58,7 @@ Once the review process was complete, I read the texts in full, on a split scree
   <figcaption>Figure 4. The same passage in the <a href="https://cuny.manifoldapp.org/projects/omnibus-ciambelli"><em>Omnibus Ciambelli</em></a> on Manifold.</figcaption>
 </figure>
 
-## Why Use AI Though?
+## Why Use AI, Though?
 
 A common criticism of generative AI is that its adoption risks narrowing what gets read and written: models learn from text that is already abundant and digitized, which overrepresents dominant languages and viewpoints (as Emily Bender and her coauthors argued in "[On the Dangers of Stochastic Parrots](https://dl.acm.org/doi/10.1145/3442188.3445922)"). As a result, they risk reinforcing existing literary canons and pushing what lies outside them further to the margins. Through this archival recovery work, however, I was able to put these same technologies to use for a rather different end, bringing back into circulation texts previously unavailable to the general public.
 
