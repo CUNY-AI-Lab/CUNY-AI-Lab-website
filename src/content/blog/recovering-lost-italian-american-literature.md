@@ -1,5 +1,5 @@
 ---
-title: "Three Million Words Later: Recovering Lost Italian American Literature with AI"
+title: "Two and a Half Million Words Later: Recovering Lost Italian American Literature with AI"
 description: "How I identified, transcribed, and edited the scattered writings of two writers of Italian New York and made them available as corpora with the support of generative AI."
 pubDate: 2026-12-16
 authors:
