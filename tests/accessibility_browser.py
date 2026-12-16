@@ -80,6 +80,13 @@ def main() -> None:
                 page.get_by_role("searchbox", name="Search models", exact=True).fill("no-such-model")
                 check_accessibility(page, f"{width}px no matching models")
                 page.get_by_role("button", name="Clear filters", exact=True).click()
+            page.goto(BASE_URL + "/models/?compare=deepseek-v3.2&compare=gpt-oss-120b&compare=whisper", wait_until="domcontentloaded")
+            expect_checked(page)
+            expect(page.locator("#compare-panel")).to_be_visible()
+            for width in (1440, 390):
+                page.set_viewport_size({"width": width, "height": 1000})
+                check_accessibility(page, f"{width}px model comparison")
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Model comparison overflows horizontally"
             page.goto(BASE_URL + "/tools/", wait_until="networkidle")
             picker = page.get_by_label("Category", exact=True)
             # The default category was scanned with the route; scan every other one.

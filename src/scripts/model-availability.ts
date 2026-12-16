@@ -1,4 +1,5 @@
 import * as z from 'zod/mini';
+import { initCompare } from './model-compare';
 
 const catalogUrl = 'https://tools.ailab.gc.cuny.edu/v1/catalog';
 const price = z.number().check(z.nonnegative());
@@ -40,7 +41,7 @@ const offeringSchema = z.object({
   unit_prices: z.catch(z.optional(z.array(unitPriceSchema).check(z.minLength(1))), undefined),
 });
 const catalogSchema = z.object({ object: z.literal('list'), data: z.array(z.unknown()) });
-type Offering = z.infer<typeof offeringSchema>;
+export type Offering = z.infer<typeof offeringSchema>;
 const capabilityNames = new Map([
   ['text-generation', 'Text generation'],
   ['decision', 'Decisions'],
@@ -296,10 +297,16 @@ function figure(label: string, value: string): HTMLElement {
   return node;
 }
 
+const compare = initCompare({
+  capabilityNames, modelTypes, nonTokenCapabilities, formatPrice, formatCount: value => integers.format(value),
+});
+
 function modelCard(model: Offering, placement: 'registry' | 'featured' = 'registry'): HTMLElement {
   const card = element('article', '', placement === 'featured' ? 'model-card featured-card' : 'model-card');
   card.id = `${placement === 'featured' ? 'featured-model' : 'model'}-${model.id}`;
-  card.append(element('h2', model.model_name ?? model.name));
+  const head = element('div', '', 'model-card-head');
+  head.append(element('h2', model.model_name ?? model.name), compare.toggleButton(model));
+  card.append(head);
   card.append(apiIdentity(model), modelSummary(model), offeringRow(model));
   return card;
 }
@@ -378,6 +385,7 @@ async function refreshCatalog(): Promise<void> {
     featuredList?.replaceChildren(...featuredCards());
     loaded = true;
     applyFilters();
+    compare.reconcile(models, true);
     reveal();
     const checkedAt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
     const omittedMessage = omitted === 0 ? '' : ` ${omitted} invalid or ambiguous ${omitted === 1 ? 'entry was' : 'entries were'} omitted.`;
@@ -385,6 +393,7 @@ async function refreshCatalog(): Promise<void> {
   } catch {
     loaded = false;
     models = [];
+    compare.reconcile([], false);
     modelPage = 1;
     updatePagination(modelPage, 0, modelsPerPage);
     list.replaceChildren();

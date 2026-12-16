@@ -65,6 +65,7 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 - `src/pages/` - Route pages (index, about, tools, team, contact, request-access, events, resources, models, guides)
 - `src/pages/models.astro` - Live Model API catalog with search and capability filters
 - `src/scripts/model-availability.ts` - Public Gateway catalog parsing, Featured ordering, filtering, rendering, and API ID copying; render each canonical row once with its exact API ID, preserve specifications and unknown prices
+- `src/scripts/model-compare.ts` - Side-by-side comparison of up to four registry models; selection persists in repeated `compare` query parameters, renders only catalog facts, and marks a lowest token price only when every compared price is a standard rate
 - `src/pages/models/guide.astro` - Guide to the live registry, factual specifications, and token prices; it never names the provider serving a model
 - Gateway owns optional sourced `model_name` and `specifications` plus the `recommended`, `tier`, and numeric `order` fields that drive Featured cards. Render available facts directly from the catalog, without static identity matching or an allowlist. A Featured model remains in the full registry because recommendation changes prominence, not availability. Malformed optional metadata, including recommendation metadata, must not remove valid models. Gateway owns canonical identity; do not group rows, normalize IDs, or display native alternatives.
 - `tailwind.config.mjs` - Color palette and theme configuration

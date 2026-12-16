@@ -479,6 +479,90 @@ def test_loading_keeps_layout_and_refresh_keeps_results(page: Page) -> None:
     stub_catalog(page)
 
 
+def compare_toggle(page: Page, api_id: str):
+    return model_card(page, api_id).locator(f'[data-compare-id="{api_id}"]')
+
+
+def test_compare_selection_cap_and_table(page: Page) -> None:
+    stub_catalog(page)
+    page.goto(BASE_URL + "/models/", wait_until="domcontentloaded")
+    expect_checked(page)
+    tray = page.get_by_role("complementary", name="Model comparison")
+    expect(tray).to_be_hidden()
+    for api_id in ("gpt-oss-120b", "deepseek-v3.2-speciale", "melotts", "deepseek-embedding"):
+        compare_toggle(page, api_id).click()
+        expect(compare_toggle(page, api_id)).to_have_attribute("aria-pressed", "true")
+    expect(tray).to_contain_text("4 of 4 selected")
+    featured_toggle = page.locator('#featured-list [data-compare-id="gpt-oss-120b"]')
+    expect(featured_toggle).to_have_attribute("aria-pressed", "true")
+    fifth = compare_toggle(page, "whisper")
+    expect(fifth).to_have_attribute("aria-disabled", "true")
+    fifth.click(force=True)
+    expect(fifth).to_have_attribute("aria-pressed", "false")
+    expect(page.get_by_role("status", name="Comparison status")).to_contain_text("up to 4 models")
+    assert "compare=gpt-oss-120b" in page.url and page.url.count("compare=") == 4
+
+    page.get_by_role("button", name="Compare 4 models").click()
+    panel = page.locator("#compare-panel")
+    expect(panel).to_be_visible()
+    expect(page.locator("#compare-heading")).to_be_focused()
+    table = page.locator("#compare-table")
+    expect(table.locator("thead th[scope=col]")).to_have_count(5)
+    input_row = table.locator("tr").filter(has=page.locator("th", has_text="Input price"))
+    expect(input_row).to_contain_text("from $0.04")
+    expect(input_row).to_contain_text("Not published")
+    expect(input_row.locator(".compare-lowest")).to_have_count(0)
+    context_row = table.locator("tr").filter(has=page.locator("th", has_text="Context or input limit"))
+    expect(context_row).to_contain_text("Not applicable")
+    expect(context_row).to_contain_text("163,840 tokens")
+    expect(table).to_contain_text("Apache-2.0")
+    expect(table).not_to_contain_text("openrouter")
+    expect(table).not_to_contain_text("workers-ai")
+
+    page.get_by_role("button", name="Remove MeloTTS (melotts) from comparison").first.click()
+    expect(table.locator("thead th[scope=col]")).to_have_count(4)
+    expect(tray).to_contain_text("3 of 4 selected")
+    expect(fifth).not_to_have_attribute("aria-disabled", "true")
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(panel).to_be_hidden()
+    expect(tray).to_be_hidden()
+    assert "compare=" not in page.url
+
+
+def test_compare_lowest_price(page: Page) -> None:
+    stub_catalog(page)
+    page.goto(BASE_URL + "/models/?compare=deepseek-v3.2&compare=gpt-oss-120b", wait_until="domcontentloaded")
+    expect_checked(page)
+    table = page.locator("#compare-table")
+    expect(page.locator("#compare-panel")).to_be_visible()
+    input_row = table.locator("tr").filter(has=page.locator("th", has_text="Input price"))
+    expect(input_row.locator(".compare-lowest")).to_have_count(1)
+    expect(input_row.locator("td").nth(1)).to_contain_text("Lowest")
+
+
+def test_compare_url_and_refresh(page: Page) -> None:
+    stub_catalog(page)
+    page.goto(BASE_URL + "/models/?compare=deepseek-v3.2&compare=whisper&compare=gone", wait_until="domcontentloaded")
+    expect_checked(page)
+    panel = page.locator("#compare-panel")
+    expect(panel).to_be_visible()
+    expect(page.locator("#compare-table thead th[scope=col]")).to_have_count(3)
+    assert "gone" not in page.url
+    page.get_by_role("searchbox", name="Search models", exact=True).fill("gemma")
+    expect(panel).to_be_visible()
+    expect(page.locator("#compare-table thead th[scope=col]")).to_have_count(3)
+    page.get_by_role("searchbox", name="Search models", exact=True).fill("")
+
+    stub_catalog(page, {"object": "list", "data": [entry for entry in CATALOG["data"] if entry["id"] != "whisper"]})
+    page.get_by_role("button", name="Refresh catalog", exact=True).click()
+    expect_checked(page)
+    expect(panel).to_be_hidden()
+    expect(page.get_by_role("status", name="Comparison status")).to_contain_text("whisper is no longer in the catalog")
+    expect(page.get_by_role("complementary", name="Model comparison")).to_contain_text("1 of 4 selected")
+    assert "whisper" not in page.url
+    stub_catalog(page)
+
+
 def main() -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -494,7 +578,9 @@ def main() -> None:
                          test_malformed_rows_and_pricing_are_isolated,
                          test_pagination_and_filter_resets,
                          test_featured_order_and_full_catalog_retention,
-                         test_loading_keeps_layout_and_refresh_keeps_results, test_guide):
+                         test_loading_keeps_layout_and_refresh_keeps_results, test_guide,
+                         test_compare_selection_cap_and_table, test_compare_lowest_price,
+                         test_compare_url_and_refresh):
                 test(page)
                 print(f"PASS {test.__name__}", flush=True)
             assert errors == [], errors
