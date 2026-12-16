@@ -27,7 +27,7 @@ The first pass over all 2,356 of Ciambelli’s digital assets required 29,078 ca
 
 
 <figure>
-  <img src="/images/blog/lost-literature-mulberry-p187-scan.jpg" alt="Photograph of the top of page 187 of I Misteri di Mulberry Street, set in two columns of worn type. The left column includes the line 'Byrnes ebbe un gesto di iurore'; the right column opens with 'quella pietosa mensogna' and later reads 'il sno arrivo in America.'" />
+  <img src="/images/blog/lost-literature-mulberry-p187-boxed.jpg" alt="Photograph of the top of page 187 of I Misteri di Mulberry Street, set in two columns of worn type. The left column includes the line 'Byrnes ebbe un gesto di iurore'; the right column opens with 'quella pietosa mensogna' and later reads 'il sno arrivo in America.' The words 'iurore,' 'mensogna,' and 'sno' are boxed in red." />
   <figcaption>Figure 1. Page 187 of Bernardino Ciambelli, <em>I Misteri di Mulberry Street</em> (New York: Frugone &amp; Balletto, 1893). On its first pass, the model misread "iurore" as "inore" but silently corrected the other two misprints, returning "menzogna" and "suo," neither of which appears on the page.</figcaption>
 </figure>
 
