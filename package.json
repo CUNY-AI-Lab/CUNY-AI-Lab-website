@@ -39,7 +39,7 @@
     "sharp": "0.35.5",
     "smol-toml": "1.9.1",
     "source-map-js": "1.2.2",
-    "vite": "8.3.6",
+    "vite": "8.3.7",
     "zod": "4.6.7"
   },
   "devDependencies": {
