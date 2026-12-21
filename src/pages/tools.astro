@@ -45,6 +45,14 @@ const toolCategories = [
     id: 'teaching',
     label: 'Teaching',
     iconPath: 'M3 6l9-3 9 3-9 3-9-3zm3 2v7l6 3 6-3V8m3-2v8',
+    iconBackgroundClass: 'bg-emerald-50',
+    iconColorClass: 'text-emerald-600',
+    activeClass: `${sidebarRowBase} bg-white border-emerald-500 text-neutral-stone font-semibold shadow-sm`,
+  },
+  {
+    id: 'arcade',
+    label: 'Inference Arcade',
+    iconPath: 'M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z',
     iconBackgroundClass: 'bg-rose-50',
     iconColorClass: 'text-rose-600',
     activeClass: `${sidebarRowBase} bg-white border-rose-500 text-neutral-stone font-semibold shadow-sm`,
@@ -454,55 +462,64 @@ const toolCategories = [
               <div class="p-8 lg:p-10">
                 <div class="mb-4">
                   <h2 class="text-3xl font-bold font-display text-neutral-stone">Teaching</h2>
-                  <p class="text-gray-500 mt-1">Classroom tools and games built with teaching faculty for critical AI literacy</p>
+                  <p class="text-gray-500 mt-1">Classroom tools built with teaching faculty for critical AI literacy</p>
                 </div>
                 <p class="text-gray-600 max-w-3xl">See <a href="https://criticalai.commons.gc.cuny.edu/" class="text-vibrant-600 hover:text-vibrant-700 underline font-semibold">here</a> for more.</p>
                 <p class="text-gray-600 mt-2 mb-10 max-w-3xl">Sharing readings with a class? See CAIL Notebook under <a href="#research" class="text-vibrant-600 hover:text-vibrant-700 underline font-semibold">Research &amp; Study</a>.</p>
 
                 <div class="grid md:grid-cols-2 gap-8">
-                  <a href="https://tools.ailab.gc.cuny.edu/stem-splitter/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-rose-200 transition-all group">
+                  <a href="https://tools.ailab.gc.cuny.edu/stem-splitter/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-emerald-200 transition-all group">
                     <div class="p-6">
-                      <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-rose-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4" /></svg>
+                      <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-emerald-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4" /></svg>
                       </div>
                       <div class="flex items-start justify-between gap-2">
                         <h3 class="text-lg font-bold text-neutral-stone mb-2">Stem Splitter</h3>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-rose-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-emerald-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                       </div>
                       <p class="text-gray-600 text-sm leading-relaxed">Decompose an audio track into layers, listen to individual parts, and explore the recording with an AI listening guide. Annotate your observations and share your work with classmates.</p>
                     </div>
                   </a>
-                  <a href="https://tools.ailab.gc.cuny.edu/systems-mapping/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-rose-200 transition-all group">
+                  <a href="https://tools.ailab.gc.cuny.edu/systems-mapping/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-emerald-200 transition-all group">
                     <div class="p-6">
-                      <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-rose-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5m0 0H5v5m7-5h7v5M10 3h4v4h-4V3zM3 17h4v4H3v-4zm14 0h4v4h-4v-4z" /></svg>
+                      <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-emerald-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5m0 0H5v5m7-5h7v5M10 3h4v4h-4V3zM3 17h4v4H3v-4zm14 0h4v4h-4v-4z" /></svg>
                       </div>
                       <div class="flex items-start justify-between gap-2">
                         <h3 class="text-lg font-bold text-neutral-stone mb-2">Systems Mapping</h3>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-rose-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-emerald-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                       </div>
                       <p class="text-gray-600 text-sm leading-relaxed">Develop an asset and systems map from a written memo, examining stakeholders and relationships across micro, meso, exo, and macro levels.</p>
                     </div>
                   </a>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <!-- Inference Arcade: old #arcade links scroll here (see the script). -->
-                <div class="mt-12 pt-10 border-t border-gray-100" data-arcade-feature>
-                  <h3 class="text-2xl font-bold font-display text-neutral-stone mb-4">Inference Arcade</h3>
-                  <div class="space-y-4 text-gray-600 leading-relaxed max-w-3xl">
-                    <p>
-                      The CUNY AI Lab's Inference Arcade game collection serves as a collaborative testing ground for experimentation with generative AI built for critical play with, through, and against small and large language models alike. Craft verse collaboratively with a game of exquisite corpse; haggle with simulated AI personas in a fantasy marketplace; challenge Stockfish to chess with a language model as your guide; generate and edit Jeopardy! boards to play with friends, students, or peers; or fill in the blanks of literary or historical passages selected at random from the public domain.
-                    </p>
-                  </div>
-                  <div class="mt-8 flex flex-wrap gap-4">
-                    <a href="/games/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 bg-vibrant-600 text-white rounded-full font-medium hover:bg-vibrant-700 transition-colors shadow-md">
-                      Inference Arcade
-                      <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                    </a>
-                  </div>
-                  <div class={screenshotFrame}>
-                    <img src={`${base}${arcadeImage}`} alt="Inference Arcade gallery showing Chess / LM, Haggle, and Jeopardy / LM." width="1890" height="1038" class="w-full h-auto" loading="lazy" />
-                  </div>
+          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
+          <!-- Panel: Inference Arcade            -->
+          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
+          <div id="panel-arcade" class="content-panel hidden" role="tabpanel" aria-label="Inference Arcade">
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <div class="p-8 lg:p-10">
+                <div class="mb-6">
+                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Inference Arcade</h2>
+                  <p class="text-gray-500 mt-1">A collection of interactive online games for critical play with, through, and against generative AI.</p>
+                </div>
+                <div class="space-y-4 text-gray-600 leading-relaxed max-w-3xl">
+                  <p>
+                    The CUNY AI Lab's Inference Arcade game collection serves as a collaborative testing ground for experimentation with generative AI built for critical play with, through, and against small and large language models alike. Craft verse collaboratively with a game of exquisite corpse; haggle with simulated AI personas in a fantasy marketplace; challenge Stockfish to chess with a language model as your guide; generate and edit Jeopardy! boards to play with friends, students, or peers; or fill in the blanks of literary or historical passages selected at random from the public domain.
+                  </p>
+                </div>
+                <div class="mt-8 flex flex-wrap gap-4">
+                  <a href="/games/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 bg-vibrant-600 text-white rounded-full font-medium hover:bg-vibrant-700 transition-colors shadow-md">
+                    Inference Arcade
+                    <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                  </a>
+                </div>
+                <div class={screenshotFrame}>
+                  <img src={`${base}${arcadeImage}`} alt="Inference Arcade gallery showing Chess / LM, Haggle, and Jeopardy / LM." width="1890" height="1038" class="w-full h-auto" loading="lazy" />
                 </div>
               </div>
             </div>
@@ -625,7 +642,6 @@ const toolCategories = [
       var hashAliases = new Map([
         ['working-with-ai', 'citations'],
         ['assistants', 'research'],
-        ['arcade', 'teaching'],
       ]);
       function hashId() {
         return (window.location.hash || '').replace(/^#/, '');
@@ -635,22 +651,14 @@ const toolCategories = [
         id = hashAliases.get(id) || id;
         return panelIds.indexOf(id) !== -1 ? id : null;
       }
-      // The Arcade lives inside a panel that starts hidden, so native fragment scrolling cannot find it.
-      function revealArcade() {
-        if (hashId() !== 'arcade') return;
-        var feature = document.querySelector('[data-arcade-feature]');
-        if (feature) feature.scrollIntoView({ block: 'start' });
-      }
       var initialPanel = panelFromHash() || 'sandbox';
       switchPanel(initialPanel, false, false);
-      revealArcade();
 
       // Respond to hash changes (in-page anchor links, manual URL edits, back/forward)
       window.addEventListener('hashchange', function() {
         var id = panelFromHash();
         if (id) switchPanel(id, false, true);
-        revealArcade();
-      });
+        });
 
       // Initialize panel opacity
       panels.forEach(function(p) {

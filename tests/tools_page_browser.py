@@ -14,7 +14,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 
 
 BASE_URL = os.environ.get("CAIL_TEST_BASE", "http://127.0.0.1:4321")
-EXPECTED_PANELS = ["sandbox", "research", "media", "citations", "teaching"]
+EXPECTED_PANELS = ["sandbox", "research", "media", "citations", "teaching", "arcade"]
 
 
 def assert_equal(actual: Any, expected: Any) -> None:
@@ -111,11 +111,11 @@ def test_navigation_is_deterministic(page: Page) -> None:
     assert_selected_panel(page, "research")
 
     load_tools(page, "#arcade")
-    assert_selected_panel(page, "teaching")
-    panel = page.locator("#panel-teaching")
-    arcade = panel.get_by_role("link", name="Inference Arcade", exact=True)
-    expect(arcade).to_have_attribute("href", "/games/")
-    expect(arcade).to_be_in_viewport()
+    assert_selected_panel(page, "arcade")
+    panel = page.locator("#panel-arcade")
+    expect(panel.get_by_role("link", name="Inference Arcade", exact=True)).to_have_attribute(
+        "href", "/games/"
+    )
 
     # The Dashboard left the tabs for the access band, so a fresh load of its old hash opens the Sandbox.
     page.goto("about:blank")
@@ -131,9 +131,9 @@ def test_navigation_is_deterministic(page: Page) -> None:
     assert not page.locator(".tools-sidebar").is_visible()
     picker = page.locator("#tool-category")
     assert picker.is_visible()
-    picker.select_option("teaching")
-    assert page.url.endswith("/tools/#teaching")
-    assert_selected_panel(page, "teaching")
+    picker.select_option("arcade")
+    assert page.url.endswith("/tools/#arcade")
+    assert_selected_panel(page, "arcade")
     picker.select_option("citations")
     assert page.url.endswith("/tools/#citations")
     assert_selected_panel(page, "citations")
@@ -145,8 +145,7 @@ def test_arcade_gallery_matches_sandbox(page: Page) -> None:
         frames = []
         for panel in ("sandbox", "arcade"):
             load_tools(page, f"#{panel}")
-            # #arcade is an alias: the Arcade feature sits in the Teaching panel.
-            image = page.locator(f"#panel-{'teaching' if panel == 'arcade' else panel}").get_by_role("img")
+            image = page.locator(f"#panel-{panel}").get_by_role("img")
             image.scroll_into_view_if_needed()
             expect(image).to_be_visible()
             if panel == "arcade":
