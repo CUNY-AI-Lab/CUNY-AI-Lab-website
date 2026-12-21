@@ -8,6 +8,7 @@
     "The Sandbox for working with AI models",
     "API keys you create and manage for the Lab's model endpoint",
     "Agent Studio and Site Studio for research and publishing work",
+    "CAIL Notebook for asking questions of your own sources and turning them into study aids",
     "Media Tools for transcription, image description, and document OCR",
     "A monthly spending limit on model use, shown on your Dashboard"
   ],
@@ -127,6 +128,10 @@
       {
         "value": "site-studio",
         "label": "Site Studio"
+      },
+      {
+        "value": "notebook",
+        "label": "CAIL Notebook"
       },
       {
         "value": "model-access",
