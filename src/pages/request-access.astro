@@ -441,6 +441,7 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
     let verificationReady = false;
     let submitting = false;
     let undergraduate = false;
+    let refused = false;
 
     type TurnstileWindow = Window & {
       turnstile?: {
@@ -457,7 +458,15 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
         reset: (container: HTMLElement) => void;
       };
     };
-    const identitySchema = z.object({ email: z.string() });
+    const AFFILIATION_NOT_CURRENT = 'affiliation_not_current';
+    const CONTACT_EMAIL = 'ailab@gc.cuny.edu';
+    const identitySchema = z.object({
+      email: z.string(),
+      // Admission names why this person cannot apply, or sends null or nothing.
+      // A reason this page does not know is not a refusal here; Admission
+      // still enforces its own rule when the application is sent.
+      applicationRefusal: z.catch(z.optional(z.nullable(z.string())), undefined),
+    });
     const intakeOutcomeSchema = z.object({
       requestId: z.optional(z.string()),
       error: z.optional(z.object({ code: z.optional(z.string()) })),
@@ -500,7 +509,24 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
     }
 
     function updateSubmit() {
-      if (submit) submit.disabled = undergraduate || !identityReady || !verificationReady || submitting;
+      if (submit) submit.disabled = refused || undergraduate || !identityReady || !verificationReady || submitting;
+    }
+
+    function refusalMessage(): (string | Node)[] {
+      const contact = document.createElement('a');
+      contact.href = `mailto:${CONTACT_EMAIL}`;
+      contact.className = 'font-semibold underline';
+      contact.textContent = CONTACT_EMAIL;
+      return [
+        "CAIL tools are for current CUNY faculty, staff and students. Your CUNY record doesn't show a current affiliation, so you can't apply. If you think this is wrong, contact us at ",
+        contact,
+        '.',
+      ];
+    }
+
+    function refuseApplication() {
+      refused = true;
+      updateSubmit();
     }
 
     function setVerification(message: string, ready: boolean, retry = false) {
@@ -552,19 +578,19 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
     function setIdentityStatus(
       message: string,
-      outcome: 'loading' | 'signed-out' | 'ready' | 'error',
+      outcome: 'loading' | 'signed-out' | 'ready' | 'refused' | 'error',
     ) {
       if (!identityMessage || !identityStatus) return;
       identityMessage.textContent = message;
       if (identitySignIn) {
-        identitySignIn.hidden = outcome === 'ready' || outcome === 'loading';
+        identitySignIn.hidden = outcome === 'ready' || outcome === 'refused' || outcome === 'loading';
         identitySignIn.href = signInUrl;
       }
       if (identityRetry) identityRetry.hidden = outcome !== 'error' && outcome !== 'signed-out';
       identityStatus.className =
         outcome === 'ready'
           ? 'rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900'
-          : outcome === 'error'
+          : outcome === 'error' || outcome === 'refused'
             ? 'rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900'
             : outcome === 'signed-out'
               ? 'rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950'
@@ -573,6 +599,7 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
     function resetIdentity() {
       identityReady = false;
+      refused = false;
       verifiedEmail = null;
       if (emailDisplay) emailDisplay.textContent = 'Sign in with CUNY Login to load your verified email.';
       if (submit) submit.disabled = true;
@@ -605,6 +632,7 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
         const identity = identitySchema.safeParse(await response.json().catch(() => null));
         const email = identity.success ? identity.data.email.trim() : '';
+        const refusal = identity.success ? identity.data.applicationRefusal : undefined;
         if (!email) {
           setIdentityStatus('We could not verify your CUNY sign-in. Try again shortly.', 'error');
           return;
@@ -613,6 +641,12 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
         verifiedEmail = email;
         identityReady = true;
         if (emailDisplay) emailDisplay.textContent = email;
+        if (refusal === AFFILIATION_NOT_CURRENT) {
+          setIdentityStatus('', 'refused');
+          identityMessage?.replaceChildren(...refusalMessage());
+          refuseApplication();
+          return;
+        }
         setIdentityStatus('Signed in with CUNY Login. We will use this verified email for your request.', 'ready');
         updateSubmit();
       } catch {
@@ -701,7 +735,7 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!submit || submitting) return;
+      if (!submit || submitting || refused) return;
       if (intendedUse) {
         const text = intendedUse.value.replace(/\r\n?/g, '\n');
         const hasControlCharacter = Array.from(text).some((character) => {
@@ -820,6 +854,10 @@ const data = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
           identitySignIn?.focus();
         } else if (response.status === 403 && result.error?.code === 'turnstile_failed') {
           showStatus('The verification expired or could not be confirmed. Complete it again and resend the request.', 'error');
+        } else if (response.status === 403 && result.error?.code === AFFILIATION_NOT_CURRENT) {
+          showStatus('', 'error');
+          status?.replaceChildren(...refusalMessage());
+          refuseApplication();
         } else if (response.status === 400) {
           showStatus('Check the form fields and resend the request.', 'error');
         } else {
