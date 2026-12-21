@@ -18,52 +18,36 @@ const toolCategories = [
     activeClass: `${sidebarRowBase} bg-white border-vibrant-500 text-neutral-stone font-semibold shadow-sm`,
   },
   {
-    id: 'media',
-    label: 'Media Processing',
-    iconPath: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z',
-    iconBackgroundClass: 'bg-teal-50',
-    iconColorClass: 'text-teal-600',
-    activeClass: `${sidebarRowBase} bg-white border-teal-500 text-neutral-stone font-semibold shadow-sm`,
-  },
-  {
-    id: 'assistants',
-    label: 'Agentic Studios',
+    id: 'research',
+    label: 'Research & Study',
     iconPath: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
     iconBackgroundClass: 'bg-indigo-50',
     iconColorClass: 'text-indigo-600',
     activeClass: `${sidebarRowBase} bg-white border-indigo-500 text-neutral-stone font-semibold shadow-sm`,
   },
   {
-    id: 'teaching',
-    label: 'Teaching Tools',
-    iconPath: 'M3 6l9-3 9 3-9 3-9-3zm3 2v7l6 3 6-3V8m3-2v8',
-    iconBackgroundClass: 'bg-indigo-50',
-    iconColorClass: 'text-indigo-600',
-    activeClass: `${sidebarRowBase} bg-white border-indigo-500 text-neutral-stone font-semibold shadow-sm`,
+    id: 'media',
+    label: 'Documents & Media',
+    iconPath: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z',
+    iconBackgroundClass: 'bg-teal-50',
+    iconColorClass: 'text-teal-600',
+    activeClass: `${sidebarRowBase} bg-white border-teal-500 text-neutral-stone font-semibold shadow-sm`,
   },
   {
     id: 'citations',
-    label: 'Citation Tools',
+    label: 'Cite & Publish',
     iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
     iconBackgroundClass: 'bg-amber-50',
     iconColorClass: 'text-amber-600',
     activeClass: `${sidebarRowBase} bg-white border-amber-500 text-neutral-stone font-semibold shadow-sm`,
   },
   {
-    id: 'arcade',
-    label: 'Inference Arcade',
-    iconPath: 'M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z',
+    id: 'teaching',
+    label: 'Teaching & Games',
+    iconPath: 'M3 6l9-3 9 3-9 3-9-3zm3 2v7l6 3 6-3V8m3-2v8',
     iconBackgroundClass: 'bg-rose-50',
     iconColorClass: 'text-rose-600',
     activeClass: `${sidebarRowBase} bg-white border-rose-500 text-neutral-stone font-semibold shadow-sm`,
-  },
-  {
-    id: 'model-access',
-    label: 'Dashboard',
-    iconPath: 'M15 7a2 2 0 1 1 2 2m0 0h4v4h-2v2h-2l-2-2m2-4-7.5 7.5a2.121 2.121 0 01-3-3L14 6',
-    iconBackgroundClass: 'bg-blue-50',
-    iconColorClass: 'text-blue-600',
-    activeClass: `${sidebarRowBase} bg-white border-blue-500 text-neutral-stone font-semibold shadow-sm`,
   },
 ] as const;
 ---
@@ -259,27 +243,78 @@ const toolCategories = [
           </div>
 
           <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <!-- Panel: Media Processing           -->
+          <!-- Panel: Research & Study           -->
           <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <div id="panel-media" class="content-panel hidden" role="tabpanel" aria-label="Media Processing">
+          <div id="panel-research" class="content-panel hidden" role="tabpanel" aria-label="Research & Study">
             <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
 
-              <!-- Portal header -->
-              <div class="p-8 lg:p-10 pb-0 lg:pb-0">
-                <h2 class="text-3xl font-bold font-display text-neutral-stone mb-4">CUNY AI Lab Tools Portal</h2>
-                <p class="text-gray-600 mb-8 max-w-3xl">Standalone web tools built and hosted by the Lab, separate from the CAIL Sandbox. Review each tool's storage guidance before uploading files.</p>
+              <div class="p-8 lg:p-10">
+                <div class="mb-4">
+                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Research &amp; Study</h2>
+                  <p class="text-gray-500 mt-1">Ask questions of your own sources and run research tasks</p>
+                </div>
+                <p class="text-gray-600 mb-10 max-w-3xl">Available on the CUNY AI Lab Tools Portal. Storage depends on each tool, so review its guidance before submitting sensitive information.</p>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                  <!-- CAIL Notebook -->
+                  <a href="https://tools.ailab.gc.cuny.edu/notebook/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-indigo-200 transition-all group">
+                    <div class="p-6">
+                      <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-indigo-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                      </div>
+                      <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h3 class="text-lg font-bold text-neutral-stone">CAIL Notebook</h3>
+                          <span class="inline-flex items-center rounded-full bg-indigo-100 text-indigo-800 px-2 py-0.5 text-xs font-semibold">Beta</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      </div>
+                      <p class="text-gray-600 text-sm leading-relaxed">Upload readings, slides, recordings, and web pages, then ask questions answered only from those sources, with citations to the exact passage. Turn the same sources into summaries, study guides, timelines, flashcards, and quizzes you can export to Brightspace. Share a notebook with collaborators by email or with a whole class.</p>
+                      <p class="text-gray-500 text-xs leading-relaxed mt-3">Web tool, in beta. Sign in with CUNY Login; model use counts against your monthly allowance. Each notebook holds up to 50 sources.</p>
+                    </div>
+                  </a>
+
+                  <!-- Agent Studio -->
+                  <a href="https://tools.ailab.gc.cuny.edu/agent-studio/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-indigo-200 transition-all group">
+                    <div class="p-6">
+                      <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-blue-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                      </div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-lg font-bold text-neutral-stone mb-2">Agent Studio</h3>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      </div>
+                      <p class="text-gray-600 text-sm leading-relaxed">Supports research workflows such as exploring datasets, searching academic sources, and producing draft visualizations and summaries.</p>
+                    </div>
+                  </a>
+                </div>
+
+                <p class="text-gray-600 text-sm mt-8 max-w-3xl">Building a website? Site Studio is under <a href="#citations" class="text-vibrant-600 hover:text-vibrant-700 underline font-semibold">Cite &amp; Publish</a>.</p>
               </div>
 
-              <!-- Media Processing tools -->
-              <div class="px-8 lg:px-10 pb-8 lg:pb-10">
-                <h3 class="text-xl font-bold font-display text-neutral-stone mb-2">Media Processing</h3>
+            </div>
+          </div>
+
+          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
+          <!-- Panel: Documents & Media          -->
+          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
+          <div id="panel-media" class="content-panel hidden" role="tabpanel" aria-label="Documents & Media">
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+
+              <div class="p-8 lg:p-10">
+                <div class="mb-6">
+                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Documents &amp; Media</h2>
+                  <p class="text-gray-500 mt-1">Transcribe recordings, describe images, extract text, and make PDFs accessible</p>
+                </div>
                 <p class="text-gray-500 text-sm mb-1.5">Powered by Whisper and Qwen 3 VL. Sign in with CUNY Login; model use counts against your monthly allowance.</p>
                 <p class="text-xs text-gray-600 mb-6">Need on-premises processing for sensitive data (FERPA, IRB, HIPAA)? <a href={`${base}contact/`} class="text-vibrant-600 underline underline-offset-2">Contact us</a>.</p>
 
                 <div class="grid md:grid-cols-2 gap-5 mb-8">
                   <div class="bg-neutral-cream rounded-xl p-5 border-2 border-teal-300 transition-all hover:shadow-lg group">
                     <a href="https://tools.ailab.gc.cuny.edu/media/" target="_blank" rel="noopener noreferrer" class="flex items-start justify-between gap-2">
-                      <h4 class="font-bold text-neutral-stone text-sm mb-1">Media Tools</h4>
+                      <h3 class="font-bold text-neutral-stone text-sm mb-1">Media Tools</h3>
                       <svg class="w-4 h-4 text-gray-400 group-hover:text-teal-600 transition-colors flex-shrink-0 mt-0.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                     </a>
                     <p class="text-gray-600 text-xs leading-relaxed mb-3">One workspace for transcription, image description, and OCR. Transcribe audio and video up to 1 GB with optional speaker labels and export as text, SRT, VTT, or JSON; write alt-text and detailed descriptions for images; and extract searchable text from scanned documents and archival images.</p>
@@ -291,14 +326,14 @@ const toolCategories = [
                   </div>
                   <a href="https://tools.ailab.gc.cuny.edu/pdf-accessibility/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl p-5 border-2 border-transparent transition-all hover:shadow-lg hover:border-gray-200 group">
                     <div class="flex items-start justify-between gap-2">
-                      <h4 class="font-bold text-neutral-stone text-sm mb-1">PDF Accessibility</h4>
+                      <h3 class="font-bold text-neutral-stone text-sm mb-1">PDF Accessibility</h3>
                       <svg class="w-4 h-4 text-gray-400 group-hover:text-teal-600 transition-colors flex-shrink-0 mt-0.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
                     <p class="text-gray-600 text-xs leading-relaxed">Check and improve PDF files for people who use screen readers and other assistive technology.</p>
                   </a>
                   <a href="https://tools.ailab.gc.cuny.edu/manifold-companion/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl p-5 border-2 border-transparent transition-all hover:shadow-lg hover:border-gray-200 group">
                     <div class="flex items-start justify-between gap-2">
-                      <h4 class="font-bold text-neutral-stone text-sm mb-1">Manifold Companion</h4>
+                      <h3 class="font-bold text-neutral-stone text-sm mb-1">Manifold Companion</h3>
                       <svg class="w-4 h-4 text-gray-400 group-hover:text-teal-600 transition-colors flex-shrink-0 mt-0.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                     </div>
                     <p class="text-gray-600 text-xs leading-relaxed">Turn scanned pages and PDFs into editable Markdown or structured HTML, including pages with mathematics. Review and correct the text page by page, restore earlier versions, share a project by invitation link, and export a package for CUNY's Manifold.</p>
@@ -339,104 +374,14 @@ const toolCategories = [
           </div>
 
           <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <!-- Panel: Agentic Studios              -->
+          <!-- Panel: Cite & Publish             -->
           <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <div id="panel-assistants" class="content-panel hidden" role="tabpanel" aria-label="Agentic Studios">
-            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-
-              <div class="p-8 lg:p-10">
-                <div class="mb-4">
-                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Agentic Studios</h2>
-                  <p class="text-gray-500 mt-1">Tools for conducting research and building websites</p>
-                </div>
-                <p class="text-gray-600 mb-10 max-w-3xl">Available on the CUNY AI Lab Tools Portal. Storage depends on each tool, so review its guidance before submitting sensitive information.</p>
-
-                <div class="grid md:grid-cols-2 gap-8">
-                  <!-- Agent Studio -->
-                  <a href="https://tools.ailab.gc.cuny.edu/agent-studio/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-indigo-200 transition-all group">
-                    <div class="p-6">
-                      <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-blue-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                        </svg>
-                      </div>
-                      <div class="flex items-start justify-between gap-2">
-                        <h4 class="text-lg font-bold text-neutral-stone mb-2">Agent Studio</h4>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                      </div>
-                      <p class="text-gray-600 text-sm leading-relaxed">Supports research workflows such as exploring datasets, searching academic sources, and producing draft visualizations and summaries.</p>
-                    </div>
-                  </a>
-
-                  <!-- Site Studio -->
-                  <a href="https://tools.ailab.gc.cuny.edu/site-studio/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-indigo-200 transition-all group">
-                    <div class="p-6">
-                      <div class="w-10 h-10 rounded-lg bg-pink-100 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-pink-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                        </svg>
-                      </div>
-                      <div class="flex items-start justify-between gap-2">
-                        <h4 class="text-lg font-bold text-neutral-stone mb-2">Site Studio</h4>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                      </div>
-                      <p class="text-gray-600 text-sm leading-relaxed">Helps build academic websites (portfolios, CV pages, research sites, and project documentation) through a guided chat workflow.</p>
-                    </div>
-                  </a>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <div id="panel-teaching" class="content-panel hidden" role="tabpanel" aria-label="Teaching Tools">
-            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-              <div class="p-8 lg:p-10">
-                <div class="mb-4">
-                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Teaching Tools</h2>
-                  <p class="text-gray-500 mt-1">Teaching tools developed in collaboration with teaching faculty as ongoing interventions into the problems and possibilities of critical AI literacy within the disciplines.</p>
-                </div>
-                <p class="text-gray-600 mb-10 max-w-3xl">See <a href="https://criticalai.commons.gc.cuny.edu/" class="text-vibrant-600 hover:text-vibrant-700 underline font-semibold">here</a> for more.</p>
-
-                <div class="grid md:grid-cols-2 gap-8">
-                  <a href="https://tools.ailab.gc.cuny.edu/stem-splitter/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-indigo-200 transition-all group">
-                    <div class="p-6">
-                      <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-indigo-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4" /></svg>
-                      </div>
-                      <div class="flex items-start justify-between gap-2">
-                        <h3 class="text-lg font-bold text-neutral-stone mb-2">Stem Splitter</h3>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                      </div>
-                      <p class="text-gray-600 text-sm leading-relaxed">Decompose an audio track into layers, listen to individual parts, and explore the recording with an AI listening guide. Annotate your observations and share your work with classmates.</p>
-                    </div>
-                  </a>
-                  <a href="https://tools.ailab.gc.cuny.edu/systems-mapping/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-indigo-200 transition-all group">
-                    <div class="p-6">
-                      <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-indigo-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5m0 0H5v5m7-5h7v5M10 3h4v4h-4V3zM3 17h4v4H3v-4zm14 0h4v4h-4v-4z" /></svg>
-                      </div>
-                      <div class="flex items-start justify-between gap-2">
-                        <h3 class="text-lg font-bold text-neutral-stone mb-2">Systems Mapping</h3>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                      </div>
-                      <p class="text-gray-600 text-sm leading-relaxed">Develop an asset and systems map from a written memo, examining stakeholders and relationships across micro, meso, exo, and macro levels.</p>
-                    </div>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <!-- Panel: Citation Tools              -->
-          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <div id="panel-citations" class="content-panel hidden" role="tabpanel" aria-label="Citation Tools">
+          <div id="panel-citations" class="content-panel hidden" role="tabpanel" aria-label="Cite & Publish">
             <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
               <div class="p-8 lg:p-10">
                 <div class="mb-6">
-                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Citation Tools</h2>
-                  <p class="text-gray-500 mt-1">Bring citations into Zotero, review their metadata, and disclose how you used AI</p>
+                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Cite &amp; Publish</h2>
+                  <p class="text-gray-500 mt-1">Bring citations into Zotero, disclose how you used AI, and publish an academic website</p>
                 </div>
                 <div class="grid md:grid-cols-2 gap-8">
                   <a href="https://tools.ailab.gc.cuny.edu/bibliography/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-amber-200 transition-all group">
@@ -480,56 +425,85 @@ const toolCategories = [
                       <p class="text-gray-600 text-sm leading-relaxed">Create a publication-ready declaration of the tasks you delegated to generative AI, using the GAIDeT taxonomy.</p>
                     </div>
                   </a>
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <!-- Panel: Inference Arcade            -->
-          <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <div id="panel-arcade" class="content-panel hidden" role="tabpanel" aria-label="Inference Arcade">
-            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-              <div class="p-8 lg:p-10">
-                <div class="mb-6">
-                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Inference Arcade</h2>
-                  <p class="text-gray-500 mt-1">A collection of interactive online games for critical play with, through, and against generative AI.</p>
-                </div>
-                <div class="space-y-4 text-gray-600 leading-relaxed max-w-3xl">
-                  <p>
-                    The CUNY AI Lab's Inference Arcade game collection serves as a collaborative testing ground for experimentation with generative AI built for critical play with, through, and against small and large language models alike. Craft verse collaboratively with a game of exquisite corpse; haggle with simulated AI personas in a fantasy marketplace; challenge Stockfish to chess with a language model as your guide; generate and edit Jeopardy! boards to play with friends, students, or peers; or fill in the blanks of literary or historical passages selected at random from the public domain.
-                  </p>
-                </div>
-                <div class="mt-8 flex flex-wrap gap-4">
-                  <a href="/games/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 bg-vibrant-600 text-white rounded-full font-medium hover:bg-vibrant-700 transition-colors shadow-md">
-                    Inference Arcade
-                    <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                  <!-- Site Studio -->
+                  <a href="https://tools.ailab.gc.cuny.edu/site-studio/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-amber-200 transition-all group">
+                    <div class="p-6">
+                      <div class="w-10 h-10 rounded-lg bg-pink-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-pink-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                        </svg>
+                      </div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-lg font-bold text-neutral-stone mb-2">Site Studio</h3>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-amber-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      </div>
+                      <p class="text-gray-600 text-sm leading-relaxed">Helps build academic websites (portfolios, CV pages, research sites, and project documentation) through a guided chat workflow.</p>
+                    </div>
                   </a>
                 </div>
-                <div class={screenshotFrame}>
-                  <img src={`${base}${arcadeImage}`} alt="Inference Arcade gallery showing Chess / LM, Haggle, and Jeopardy / LM." width="1890" height="1038" class="w-full h-auto" loading="lazy" />
-                </div>
               </div>
             </div>
           </div>
 
           <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <!-- Panel: Dashboard                   -->
+          <!-- Panel: Teaching & Games           -->
           <!-- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ -->
-          <div id="panel-model-access" class="content-panel hidden" role="tabpanel" aria-label="Dashboard">
+          <div id="panel-teaching" class="content-panel hidden" role="tabpanel" aria-label="Teaching & Games">
             <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
               <div class="p-8 lg:p-10">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-                  <div>
-                    <h2 class="text-3xl font-bold font-display text-neutral-stone">Dashboard</h2>
-                    <p class="text-gray-500 mt-1">Personal API keys and usage</p>
+                <div class="mb-4">
+                  <h2 class="text-3xl font-bold font-display text-neutral-stone">Teaching &amp; Games</h2>
+                  <p class="text-gray-500 mt-1">Classroom tools and games built with teaching faculty for critical AI literacy</p>
+                </div>
+                <p class="text-gray-600 max-w-3xl">See <a href="https://criticalai.commons.gc.cuny.edu/" class="text-vibrant-600 hover:text-vibrant-700 underline font-semibold">here</a> for more.</p>
+                <p class="text-gray-600 mt-2 mb-10 max-w-3xl">Sharing readings with a class? See CAIL Notebook under <a href="#research" class="text-vibrant-600 hover:text-vibrant-700 underline font-semibold">Research &amp; Study</a>.</p>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                  <a href="https://tools.ailab.gc.cuny.edu/stem-splitter/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-rose-200 transition-all group">
+                    <div class="p-6">
+                      <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-rose-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4" /></svg>
+                      </div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-lg font-bold text-neutral-stone mb-2">Stem Splitter</h3>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-rose-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      </div>
+                      <p class="text-gray-600 text-sm leading-relaxed">Decompose an audio track into layers, listen to individual parts, and explore the recording with an AI listening guide. Annotate your observations and share your work with classmates.</p>
+                    </div>
+                  </a>
+                  <a href="https://tools.ailab.gc.cuny.edu/systems-mapping/" target="_blank" rel="noopener noreferrer" class="block bg-neutral-cream rounded-xl overflow-hidden border border-transparent hover:shadow-lg hover:border-rose-200 transition-all group">
+                    <div class="p-6">
+                      <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-rose-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5m0 0H5v5m7-5h7v5M10 3h4v4h-4V3zM3 17h4v4H3v-4zm14 0h4v4h-4v-4z" /></svg>
+                      </div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-lg font-bold text-neutral-stone mb-2">Systems Mapping</h3>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-rose-600 transition-colors flex-shrink-0 mt-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      </div>
+                      <p class="text-gray-600 text-sm leading-relaxed">Develop an asset and systems map from a written memo, examining stakeholders and relationships across micro, meso, exo, and macro levels.</p>
+                    </div>
+                  </a>
+                </div>
+
+                <!-- Inference Arcade: old #arcade links scroll here (see the script). -->
+                <div class="mt-12 pt-10 border-t border-gray-100" data-arcade-feature>
+                  <h3 class="text-2xl font-bold font-display text-neutral-stone mb-4">Inference Arcade</h3>
+                  <div class="space-y-4 text-gray-600 leading-relaxed max-w-3xl">
+                    <p>
+                      The CUNY AI Lab's Inference Arcade game collection serves as a collaborative testing ground for experimentation with generative AI built for critical play with, through, and against small and large language models alike. Craft verse collaboratively with a game of exquisite corpse; haggle with simulated AI personas in a fantasy marketplace; challenge Stockfish to chess with a language model as your guide; generate and edit Jeopardy! boards to play with friends, students, or peers; or fill in the blanks of literary or historical passages selected at random from the public domain.
+                    </p>
                   </div>
-                  <a href="https://tools.ailab.gc.cuny.edu/model-access" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 bg-vibrant-600 text-white rounded-full text-sm font-medium hover:bg-vibrant-700 transition-colors flex-shrink-0">
-                    Open your Dashboard
-                    <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                  </a>
+                  <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="/games/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 bg-vibrant-600 text-white rounded-full font-medium hover:bg-vibrant-700 transition-colors shadow-md">
+                      Inference Arcade
+                      <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    </a>
+                  </div>
+                  <div class={screenshotFrame}>
+                    <img src={`${base}${arcadeImage}`} alt="Inference Arcade gallery showing Chess / LM, Haggle, and Jeopardy / LM." width="1890" height="1038" class="w-full h-auto" loading="lazy" />
+                  </div>
                 </div>
-                <p class="text-gray-600 max-w-3xl">Create and revoke personal API keys for use with the CAIL Model API. Use its <code class="text-sm">/v1/models</code> endpoint to see current model IDs.</p>
               </div>
             </div>
           </div>
@@ -543,13 +517,14 @@ const toolCategories = [
   <section class="border-t border-vibrant-100 bg-vibrant-50/70" aria-labelledby="access-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
       <div class="max-w-2xl">
-        <h2 id="access-heading" class="text-2xl font-bold font-display text-neutral-stone">Need access?</h2>
-        <p class="mt-2 text-gray-600 leading-relaxed">Apply for individual or class access. Approved class instructors can manage their roster and class link.</p>
+        <h2 id="access-heading" class="text-2xl font-bold font-display text-neutral-stone">Access and account</h2>
+        <p class="mt-2 text-gray-600 leading-relaxed">Apply for individual or class access. Approved class instructors can manage their roster and class link. Model API users can create personal API keys and check their usage.</p>
       </div>
       <div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
         <a href={`${base}request-access/`} class="inline-flex justify-center items-center px-6 py-3 bg-vibrant-700 text-white rounded-full font-semibold hover:bg-vibrant-800 transition-colors shadow-md">Individual access</a>
         <a href={`${base}request-access/?kind=class`} class="inline-flex justify-center items-center px-6 py-3 bg-white text-vibrant-800 border-2 border-vibrant-700 rounded-full font-semibold hover:bg-vibrant-50 transition-colors">Class access</a>
         <a href="https://tools.ailab.gc.cuny.edu/my-classes" class="inline-flex justify-center items-center px-6 py-3 bg-white text-vibrant-800 border-2 border-vibrant-700 rounded-full font-semibold hover:bg-vibrant-50 transition-colors">Manage my classes</a>
+        <a id="model-access" href="https://tools.ailab.gc.cuny.edu/model-access" class="inline-flex justify-center items-center px-6 py-3 bg-white text-vibrant-800 border-2 border-vibrant-700 rounded-full font-semibold hover:bg-vibrant-50 transition-colors">API keys and usage</a>
       </div>
     </div>
   </section>
@@ -645,19 +620,36 @@ const toolCategories = [
 
       // Choose the first panel: honor a #hash deep-link if present, otherwise show the Sandbox.
       var panelIds = Array.from(sidebarRows).map(function(tab) { return tab.dataset.panel; });
+      // Retired categories keep their old links working. #model-access needs no entry:
+      // it names the API keys link in the access band, which the browser scrolls to itself.
+      var hashAliases = new Map([
+        ['working-with-ai', 'citations'],
+        ['assistants', 'research'],
+        ['arcade', 'teaching'],
+      ]);
+      function hashId() {
+        return (window.location.hash || '').replace(/^#/, '');
+      }
       function panelFromHash() {
-        var id = (window.location.hash || '').replace(/^#/, '');
-        // AI Use Disclosure moved from the retired Working with AI category; keep old links working.
-        if (id === 'working-with-ai') id = 'citations';
+        var id = hashId();
+        id = hashAliases.get(id) || id;
         return panelIds.indexOf(id) !== -1 ? id : null;
+      }
+      // The Arcade lives inside a panel that starts hidden, so native fragment scrolling cannot find it.
+      function revealArcade() {
+        if (hashId() !== 'arcade') return;
+        var feature = document.querySelector('[data-arcade-feature]');
+        if (feature) feature.scrollIntoView({ block: 'start' });
       }
       var initialPanel = panelFromHash() || 'sandbox';
       switchPanel(initialPanel, false, false);
+      revealArcade();
 
       // Respond to hash changes (in-page anchor links, manual URL edits, back/forward)
       window.addEventListener('hashchange', function() {
         var id = panelFromHash();
         if (id) switchPanel(id, false, true);
+        revealArcade();
       });
 
       // Initialize panel opacity
