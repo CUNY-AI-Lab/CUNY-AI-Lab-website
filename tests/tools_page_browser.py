@@ -145,7 +145,7 @@ def test_arcade_gallery_matches_sandbox(page: Page) -> None:
         frames = []
         for panel in ("sandbox", "arcade"):
             load_tools(page, f"#{panel}")
-            # #arcade is an alias: the Arcade feature sits in the Teaching & Games panel.
+            # #arcade is an alias: the Arcade feature sits in the Teaching panel.
             image = page.locator(f"#panel-{'teaching' if panel == 'arcade' else panel}").get_by_role("img")
             image.scroll_into_view_if_needed()
             expect(image).to_be_visible()
