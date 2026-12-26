@@ -14,7 +14,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 
 
 BASE_URL = os.environ.get("CAIL_TEST_BASE", "http://127.0.0.1:4321")
-EXPECTED_PANELS = ["sandbox", "media", "assistants", "teaching", "citations", "arcade", "model-access"]
+EXPECTED_PANELS = ["sandbox", "research", "media", "citations", "teaching", "arcade"]
 
 
 def assert_equal(actual: Any, expected: Any) -> None:
@@ -49,9 +49,9 @@ def test_navigation_is_deterministic(page: Page) -> None:
     load_tools(page, "#media")
     assert_selected_panel(page, "media")
 
-    page.locator('.sidebar-row[data-panel="assistants"]').click()
-    assert page.url.endswith("/tools/#assistants")
-    assert_selected_panel(page, "assistants")
+    page.locator('.sidebar-row[data-panel="research"]').click()
+    assert page.url.endswith("/tools/#research")
+    assert_selected_panel(page, "research")
 
     # Sidebar order follows the deep-link inventory; tab names are checked against their panels below.
     sidebar_tabs = page.locator('.tools-sidebar [role="tab"]')
@@ -60,6 +60,16 @@ def test_navigation_is_deterministic(page: Page) -> None:
     page.locator('.sidebar-row[data-panel="teaching"]').click()
     assert page.url.endswith("/tools/#teaching")
     assert_selected_panel(page, "teaching")
+
+    load_tools(page, "#research")
+    assert_selected_panel(page, "research")
+    panel = page.locator("#panel-research")
+    notebook = panel.get_by_role("link").filter(has=page.get_by_role("heading", name="CAIL Notebook", exact=True))
+    expect(notebook).to_have_attribute("href", "https://tools.ailab.gc.cuny.edu/notebook/")
+    expect(notebook).to_contain_text("Beta")
+    expect(notebook).to_contain_text("CUNY Login")
+    studio = panel.get_by_role("link").filter(has=page.get_by_role("heading", name="Agent Studio", exact=True))
+    expect(studio).to_have_attribute("href", "https://tools.ailab.gc.cuny.edu/agent-studio/")
 
     load_tools(page, "#teaching")
     assert_selected_panel(page, "teaching")
@@ -90,9 +100,15 @@ def test_navigation_is_deterministic(page: Page) -> None:
     )
     disclosure = panel.get_by_role("link").filter(has=page.get_by_role("heading", name="AI Use Disclosure", exact=True))
     expect(disclosure).to_have_attribute("href", "https://tools.ailab.gc.cuny.edu/ai-disclosure/")
+    site_studio = panel.get_by_role("link").filter(has=page.get_by_role("heading", name="Site Studio", exact=True))
+    expect(site_studio).to_have_attribute("href", "https://tools.ailab.gc.cuny.edu/site-studio/")
 
+    # Hashes of retired categories open the panel that now holds their tools.
     load_tools(page, "#working-with-ai")
     assert_selected_panel(page, "citations")
+
+    load_tools(page, "#assistants")
+    assert_selected_panel(page, "research")
 
     load_tools(page, "#arcade")
     assert_selected_panel(page, "arcade")
@@ -100,6 +116,17 @@ def test_navigation_is_deterministic(page: Page) -> None:
     expect(panel.get_by_role("link", name="Inference Arcade", exact=True)).to_have_attribute(
         "href", "/games/"
     )
+
+    # The Dashboard left the tabs for the access band, so a fresh load of its old hash opens the Sandbox.
+    page.goto("about:blank")
+    load_tools(page, "#model-access")
+    assert_selected_panel(page, "sandbox")
+    keys = page.locator("#model-access")
+    expect(keys).to_have_accessible_name("API keys and usage")
+    expect(keys).to_have_attribute("href", "https://tools.ailab.gc.cuny.edu/model-access")
+    expect(keys).to_be_in_viewport()
+    expect(page.get_by_role("region", name="Access and account")).to_contain_text("API keys and usage")
+
     page.set_viewport_size({"width": 390, "height": 844})
     assert not page.locator(".tools-sidebar").is_visible()
     picker = page.locator("#tool-category")
@@ -107,9 +134,9 @@ def test_navigation_is_deterministic(page: Page) -> None:
     picker.select_option("arcade")
     assert page.url.endswith("/tools/#arcade")
     assert_selected_panel(page, "arcade")
-    picker.select_option("model-access")
-    assert page.url.endswith("/tools/#model-access")
-    assert_selected_panel(page, "model-access")
+    picker.select_option("citations")
+    assert page.url.endswith("/tools/#citations")
+    assert_selected_panel(page, "citations")
 
 
 def test_arcade_gallery_matches_sandbox(page: Page) -> None:
@@ -216,8 +243,8 @@ def test_mobile_initial_load_does_not_scroll(page: Page) -> None:
     picker = page.locator("#tool-category")
     picker.scroll_into_view_if_needed()
     position = page.evaluate("window.scrollY")
-    picker.select_option("assistants")
-    assert_selected_panel(page, "assistants")
+    picker.select_option("research")
+    assert_selected_panel(page, "research")
     # Let a browser-initiated smooth scroll advance before measuring the viewport.
     page.evaluate(
         "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"

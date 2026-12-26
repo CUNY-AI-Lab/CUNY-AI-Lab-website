@@ -36,13 +36,14 @@ Run these commands from the repository root with the pinned Bun 1.4.2 runtime:
 
 ## Hosting
 
-The public site remains at https://ailab.gc.cuny.edu on AWS Amplify. Current
-`main` also deploys to https://cail-website.ailab-452.workers.dev for reviewing
-the Cloudflare hosting path. Both hosts serve the same Astro build; there is
-no custom Worker runtime, storage, or application binding.
+The public site remains at https://ailab.gc.cuny.edu on AWS Amplify, built
+from `main`. This repo no longer deploys to Cloudflare: the `cail-website`
+Worker at https://cail-website.ailab-452.workers.dev now serves the dev site
+from a separate repo. `wrangler.jsonc` stays for the local Cloudflare preview
+and the CI dry run, so avoid a real `bun run deploy:cloudflare` from here.
 
-Build before running either local preview command. The Cloudflare preview
-preserves canonical links to the live site and tools. Request-access identity
+Build before running either local preview command. The local Cloudflare
+preview preserves canonical links to the live site and tools. Request-access identity
 and form submission are allowed only from the canonical website origin; use
 the production application page for that flow.
 
