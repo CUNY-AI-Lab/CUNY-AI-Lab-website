@@ -57,6 +57,11 @@ window.fetch = (input, init) => {
 
 ANNOUNCED = re.compile(r"\S")
 SIGN_IN_EXPIRED = re.compile("sign-in expired", re.I)
+REFUSAL = (
+    "CAIL tools are for current CUNY faculty, staff and students. Your CUNY record "
+    "doesn't show a current affiliation, so you can't apply. If you think this is "
+    "wrong, contact us at ailab@gc.cuny.edu."
+)
 
 
 def cors_headers() -> dict[str, str]:
@@ -101,7 +106,11 @@ def add_test_cookie(page: Page) -> None:
     )
 
 
-def mock_identity(page: Page, email: str | None = "alex.rivera@cuny.edu") -> list[dict[str, str]]:
+def mock_identity(
+    page: Page,
+    email: str | None = "alex.rivera@cuny.edu",
+    extra: dict[str, Any] | None = None,
+) -> list[dict[str, str]]:
     requests: list[dict[str, str]] = []
 
     def respond(route: Route) -> None:
@@ -119,7 +128,7 @@ def mock_identity(page: Page, email: str | None = "alex.rivera@cuny.edu") -> lis
             status=200,
             content_type="application/json",
             headers=headers,
-            body=json.dumps({"email": email}),
+            body=json.dumps({"email": email, **(extra or {})}),
         )
 
     page.route(IDENTITY_URL, respond)
@@ -995,6 +1004,101 @@ def test_verification_callbacks_cannot_duplicate_inflight_request(page: Page) ->
     expect_confirmation(page)
 
 
+def expect_refusal(message) -> None:
+    """The policy message, with a working link to write to the Lab."""
+    expect(message).to_have_text(REFUSAL)
+    contact = message.get_by_role("link", name="ailab@gc.cuny.edu")
+    expect(contact).to_have_attribute("href", "mailto:ailab@gc.cuny.edu")
+
+
+def submit_individual_application(page: Page) -> list[dict[str, Any]]:
+    """Fill in and send an individual application that the service accepts."""
+    fill_common(page)
+    add_turnstile_token(page)
+    payloads, _ = capture_success(page, "req-open", INDIVIDUAL_INTAKE_URL)
+    page.get_by_role("button", name="Submit Application").click()
+    expect_confirmation(page)
+    return payloads
+
+
+def test_identity_without_application_refusal_keeps_form_open(page: Page) -> None:
+    # Admission before the affiliation gate sends only the email; after it, null.
+    for extra in (None, {"applicationRefusal": None}):
+        for url in (IDENTITY_URL, INDIVIDUAL_INTAKE_URL, CLASS_INTAKE_URL):
+            page.unroute(url)
+        mock_identity(page, extra=extra)
+        page.goto(f"{BASE_URL}/request-access/")
+        wait_for_identity(page)
+        expect(page.locator("#identity-message")).not_to_contain_text("current affiliation")
+        assert_equal(len(submit_individual_application(page)), 1)
+
+
+def test_affiliation_not_current_identity_blocks_application(page: Page) -> None:
+    mock_identity(page, extra={"applicationRefusal": "affiliation_not_current"})
+    page.goto(f"{BASE_URL}/request-access/")
+    wait_for_identity(page)
+    expect_refusal(page.locator("#identity-message"))
+    expect(page.locator("#identity-retry")).to_be_hidden()
+    expect(page.locator("body")).not_to_contain_text("affiliation_not_current")
+
+    fill_common(page)
+    add_turnstile_token(page)
+    submit = page.get_by_role("button", name="Submit Application")
+    expect(submit).to_be_disabled()
+    class_choice(page).check()
+    expect(submit).to_be_disabled()
+    page.locator("form").evaluate("form => form.requestSubmit()")
+    assert_equal(sent_posts(page), 0)
+
+
+def test_unknown_application_refusal_keeps_form_open(page: Page) -> None:
+    # A reason added later, or a malformed value, is not this page's refusal.
+    for refusal in ("some_future_reason", 42):
+        for url in (IDENTITY_URL, INDIVIDUAL_INTAKE_URL, CLASS_INTAKE_URL):
+            page.unroute(url)
+        mock_identity(page, extra={"applicationRefusal": refusal})
+        page.goto(f"{BASE_URL}/request-access/")
+        wait_for_identity(page)
+        expect(page.locator("#identity-message")).not_to_contain_text("current affiliation")
+        expect(page.locator("body")).not_to_contain_text("some_future_reason")
+        assert_equal(len(submit_individual_application(page)), 1)
+
+
+def test_affiliation_not_current_submit_shows_policy_message(page: Page) -> None:
+    # Admission without the identity field still refuses the application itself.
+    mock_identity(page)
+    page.goto(f"{BASE_URL}/request-access/")
+    wait_for_identity(page)
+    fill_common(page)
+    add_turnstile_token(page)
+
+    def refuse(route: Route) -> None:
+        if route.request.method == "OPTIONS":
+            route.fulfill(status=204, headers=cors_headers())
+            return
+        route.fulfill(
+            status=403,
+            content_type="application/json",
+            headers=cors_headers(),
+            body=json.dumps({"error": {"code": "affiliation_not_current"}}),
+        )
+
+    page.route(INDIVIDUAL_INTAKE_URL, refuse)
+    submit = page.get_by_role("button", name="Submit Application")
+    submit.click()
+    status = page.locator("#form-status")
+    expect(status).to_be_focused()
+    expect_refusal(status)
+    expect(status).not_to_contain_text(re.compile("unavailable", re.I))
+    expect(page.locator("body")).not_to_contain_text("affiliation_not_current")
+
+    # A fresh verification does not reopen an application CUNY's record refuses.
+    add_turnstile_token(page, "refreshed-token")
+    expect(submit).to_be_disabled()
+    page.locator("form").evaluate("form => form.requestSubmit()")
+    assert_equal(sent_posts(page), 1)
+
+
 def test_public_access_links_use_the_canonical_application(page: Page) -> None:
     page.goto(f"{BASE_URL}/contact/", wait_until="domcontentloaded")
     access_link = page.get_by_role("link", name="CAIL Access")
@@ -1028,6 +1132,10 @@ def main() -> None:
                 test_verification_before_identity_does_not_enable_submission,
                 test_intended_use_validation_focuses_field_without_consuming_token,
                 test_verification_callbacks_cannot_duplicate_inflight_request,
+                test_identity_without_application_refusal_keeps_form_open,
+                test_affiliation_not_current_identity_blocks_application,
+                test_unknown_application_refusal_keeps_form_open,
+                test_affiliation_not_current_submit_shows_policy_message,
                 test_mobile_layout,
                 test_public_access_links_use_the_canonical_application,
             ):
